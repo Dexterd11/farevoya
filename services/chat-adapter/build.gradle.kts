@@ -19,4 +19,4 @@ dependencies {
 }
 kotlin { compilerOptions { freeCompilerArgs.add("-Xjsr305=strict") } }
 tasks.withType<Test> { useJUnitPlatform() }
-springBoot { mainClass.set("com.travel.chat.ChatAdapterApplicationKt") }
+springBoot { mainClass.set("com.farevoya.chat.ChatAdapterApplicationKt") }

@@ -22,4 +22,4 @@ dependencies {
 }
 kotlin { compilerOptions { freeCompilerArgs.add("-Xjsr305=strict") } }
 tasks.withType<Test> { useJUnitPlatform() }
-springBoot { mainClass.set("com.travel.user.UserServiceApplicationKt") }
+springBoot { mainClass.set("com.farevoya.user.UserServiceApplicationKt") }

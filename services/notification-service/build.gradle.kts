@@ -23,4 +23,4 @@ dependencies {
 }
 kotlin { compilerOptions { freeCompilerArgs.add("-Xjsr305=strict") } }
 tasks.withType<Test> { useJUnitPlatform() }
-springBoot { mainClass.set("com.travel.notification.NotificationServiceApplicationKt") }
+springBoot { mainClass.set("com.farevoya.notification.NotificationServiceApplicationKt") }

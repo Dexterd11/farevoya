@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
   title: 'Farevoya',
-  description: 'Travel search and deal discovery'
+  description: 'Farevoya flight search and deal discovery'
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

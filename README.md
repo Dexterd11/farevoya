@@ -1,4 +1,4 @@
-# Farevoya Travel Platform
+# Farevoya Platform
 
 Farevoya is a Kotlin/Spring Boot hexagonal microservice platform with a Next.js frontend.
 

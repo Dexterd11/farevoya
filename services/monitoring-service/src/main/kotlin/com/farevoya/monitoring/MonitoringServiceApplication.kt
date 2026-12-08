@@ -1,4 +1,4 @@
-package com.travel.monitoring
+package com.farevoya.monitoring
 
 import org.springframework.boot.autoconfigure.SpringBootApplication
 import org.springframework.boot.runApplication

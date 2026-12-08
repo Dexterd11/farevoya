@@ -24,4 +24,4 @@ dependencies {
 }
 kotlin { compilerOptions { freeCompilerArgs.add("-Xjsr305=strict") } }
 tasks.withType<Test> { useJUnitPlatform() }
-springBoot { mainClass.set("com.travel.conversation.ConversationServiceApplicationKt") }
+springBoot { mainClass.set("com.farevoya.conversation.ConversationServiceApplicationKt") }

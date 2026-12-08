@@ -26,4 +26,4 @@ dependencies {
 }
 kotlin { compilerOptions { freeCompilerArgs.add("-Xjsr305=strict") } }
 tasks.withType<Test> { useJUnitPlatform() }
-springBoot { mainClass.set("com.travel.search.SearchApplicationKt") }
+springBoot { mainClass.set("com.farevoya.search.SearchApplicationKt") }

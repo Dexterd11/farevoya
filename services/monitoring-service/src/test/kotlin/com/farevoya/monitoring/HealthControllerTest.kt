@@ -1,4 +1,4 @@
-package com.travel.monitoring
+package com.farevoya.monitoring
 
 import kotlin.test.Test
 import kotlin.test.assertEquals

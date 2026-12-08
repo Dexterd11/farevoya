@@ -23,4 +23,4 @@ dependencies {
 }
 kotlin { compilerOptions { freeCompilerArgs.add("-Xjsr305=strict") } }
 tasks.withType<Test> { useJUnitPlatform() }
-springBoot { mainClass.set("com.travel.monitoring.MonitoringServiceApplicationKt") }
+springBoot { mainClass.set("com.farevoya.monitoring.MonitoringServiceApplicationKt") }
