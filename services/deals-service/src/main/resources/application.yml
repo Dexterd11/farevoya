@@ -1,0 +1,9 @@
+spring:
+  application.name: deals-service
+  datasource:
+    url: ${DEALS_DATABASE_URL}
+    username: ${POSTGRES_USER}
+    password: ${POSTGRES_PASSWORD}
+  kafka.bootstrap-servers: ${KAFKA_BROKERS}
+server.port: ${SERVER_PORT}
+management.endpoints.web.exposure.include: health,info,prometheus

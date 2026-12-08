@@ -1,53 +1,80 @@
-# Farevoya
+# Farevoya Platform
 
-Microservices-ready flight platform with a Kotlin Spring Boot `search-service`, PostgreSQL, Nginx, Docker Compose, and a Postman collection.
+Farevoya is a Kotlin/Spring Boot hexagonal microservice platform with a Next.js frontend.
 
-See [`services/README.md`](services/README.md) for the service boundaries and responsibilities.
+## Repository Layout
 
-## Requirements
+```text
+services/       Kotlin microservices, independently built and deployed
+frontend/       Next.js customer application
+contracts/      OpenAPI and Kafka event contracts
+infrastructure/ PostgreSQL, Redis, Kafka, Nginx, Prometheus, Grafana, Terraform
+deployment/     Development/production Compose and operational scripts
+docs/           Architecture, requirements, API, and ADR documentation
+```
 
-- Java 17+
-- Docker and Docker Compose
+## Services
+
+| Application | Responsibility | Storage |
+| --- | --- | --- |
+| `search-service` | Flight aggregation and supplier integrations | PostgreSQL, Redis |
+| `chat-adapter` | Telegram, WhatsApp, and other messengers | PostgreSQL if needed |
+| `conversation-service` | AI, conversation context, and search interpretation | PostgreSQL, Redis |
+| `monitoring-service` | Scheduled searches and price alerts | PostgreSQL |
+| `smm-adapter` | Instagram, Threads, and X publishing | PostgreSQL |
+| `user-service` | Accounts and preferences | PostgreSQL |
+| `deals-service` | Automated flight deal discovery | PostgreSQL |
+| `notification-service` | Notification routing and delivery tracking | PostgreSQL |
+| `web-app` | Customer-facing website | None directly |
+
+Each Kotlin service owns its Gradle build, configuration, migrations, tests, Dockerfile, and deployment image. Services use REST/WebClient for synchronous calls and Kafka for events. No service accesses another service's database.
 
 ## Local Development
 
-Run the application with the local PostgreSQL service:
+Create the root local environment file and fill it with local-only values:
 
 ```bash
-cp .env.local.example .env.local
-docker compose --env-file .env.local up --build
+cp .env.example .env
 ```
 
-The API is available at `http://localhost:8080` and the Nginx proxy at the configured `NGINX_PORT`.
-
-Common commands are available through `make`:
+Start the development stack with the same environment file used by local IDE runs:
 
 ```bash
-make start
-make migrations
-make restart
+docker compose --env-file .env up --build -d
+```
+
+Only Nginx is intended to be public. Development infrastructure exposes PostgreSQL (`5432`), Redis (`6379`), Kafka (`9092`), Prometheus (`9090`), and Grafana (`3000`) for local debugging.
+
+To run one service directly from IntelliJ IDEA, install and enable the EnvFile plugin, add the repository root `.env` to the run configuration's EnvFile entries, and select the service's Spring Boot main class. The service-specific database URL in `.env` is then loaded into the same process environment as it is in Compose.
+
+Useful commands:
+
+```bash
+./gradlew buildAll
+./gradlew testAll
+./gradlew cleanAll
+make service-build SERVICE=search-service
+make service-test SERVICE=search-service
+make service-docker SERVICE=search-service
+make start-service SERVICE=search-service
+make logs-service SERVICE=search-service
+make build-all
+make test-all
 make stop
-make logs
 ```
 
-The `migrations` target starts PostgreSQL. Hibernate applies the current schema migrations when the `search-service` starts.
-
-Import `postman/Farevoya.postman_collection.json` into Postman to try the sample endpoints.
-
-## CI/CD
-
-GitHub Actions runs `./gradlew clean build --no-daemon` on pull requests and pushes. The test job starts PostgreSQL for the Spring context test. Pushes to `main` additionally build the Docker image after tests pass.
+Open the repository root in IntelliJ IDEA and import the root `build.gradle.kts`. IDEA will load all eight Kotlin services as Gradle subprojects. Each service can still be opened and built independently through its own `gradlew` and `settings.gradle.kts`.
 
 ## Production
 
-Copy `.env.production.example` to `.env.production`, replace the placeholder secret, and deploy with:
+Set production secrets in `deployment/.env` and run:
 
 ```bash
-docker compose --env-file .env.production up -d --build
+deployment/scripts/deploy.sh
 ```
 
-Do not commit real environment files or production secrets.
+Backups and restores are available through `deployment/scripts/backup.sh` and `deployment/scripts/restore.sh`. Terraform modules for Hetzner are kept under `infrastructure/terraform`.
 
-## Project Structure
+## Technology
 
-The application code is organized into `Controller`, `Api`, `Model`, `Service`, `Repository`, `Scheduled`, and `Configuration` packages.
+Kotlin, Spring Boot, REST, WebClient, Kafka, PostgreSQL, Flyway, Redis, JUnit, Mockito, Testcontainers, Docker Compose, Nginx, Prometheus, Grafana, OpenTelemetry, GitHub Actions, and Hetzner.

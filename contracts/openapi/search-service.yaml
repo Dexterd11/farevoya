@@ -1,0 +1,32 @@
+openapi: 3.0.3
+info:
+  title: Farevoya Search Service
+  version: 0.1.0
+paths:
+  /api/v1/health:
+    get:
+      summary: Service health
+      responses:
+        '200':
+          description: Healthy service
+  /api/v1/searches:
+    post:
+      summary: Search flights
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SearchRequest'
+      responses:
+        '200':
+          description: Aggregated flight results
+components:
+  schemas:
+    SearchRequest:
+      type: object
+      required: [origin, destination, departureDate]
+      properties:
+        origin: { type: string, example: BER }
+        destination: { type: string, example: LIS }
+        departureDate: { type: string, format: date }

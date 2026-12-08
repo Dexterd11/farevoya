@@ -1,0 +1,5 @@
+spring:
+  application.name: chat-adapter
+  kafka.bootstrap-servers: ${KAFKA_BROKERS}
+server.port: ${SERVER_PORT}
+management.endpoints.web.exposure.include: health,info,prometheus

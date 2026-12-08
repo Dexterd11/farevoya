@@ -1,0 +1,8 @@
+spring:
+  application.name: user-service
+  datasource:
+    url: ${USER_DATABASE_URL}
+    username: ${POSTGRES_USER}
+    password: ${POSTGRES_PASSWORD}
+server.port: ${SERVER_PORT}
+management.endpoints.web.exposure.include: health,info,prometheus
