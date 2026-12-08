@@ -1,31 +1,40 @@
-ENV_FILE ?= deployment/.env
-DEV_COMPOSE = docker compose --env-file $(ENV_FILE) -f deployment/docker-compose.dev.yml
+ENV_FILE ?= .env
+DEV_COMPOSE = docker compose --env-file $(ENV_FILE)
 PROD_COMPOSE = docker compose --env-file deployment/.env -f deployment/docker-compose.prod.yml
 SERVICE ?= search-service
 SERVICES = search-service chat-adapter conversation-service monitoring-service smm-adapter user-service deals-service notification-service
 
-.PHONY: start start-service start-search restart stop logs migrations clean service-build service-test service-docker build-all test-all docker-all frontend-build
+.PHONY: check-env start start-service start-search restart stop logs logs-service logs-search migrations clean service-build service-test service-docker build-all test-all docker-all frontend-build
 
-start:
+check-env:
+	@test -f "$(ENV_FILE)" || (printf 'Missing %s. Run: cp .env.example %s\n' "$(ENV_FILE)" "$(ENV_FILE)" >&2; exit 1)
+
+start: check-env
 	$(DEV_COMPOSE) up --build -d
 
-start-service:
+start-service: check-env
 	$(DEV_COMPOSE) up --build -d $(SERVICE)
 
 start-search: SERVICE=search-service
 start-search: start-service
 
-restart:
+restart: check-env
 	$(DEV_COMPOSE) down
 	$(DEV_COMPOSE) up --build -d
 
-stop:
+stop: check-env
 	$(DEV_COMPOSE) down
 
-logs:
+logs: check-env
 	$(DEV_COMPOSE) logs -f $(SERVICE)
 
-migrations:
+logs-service: check-env
+	$(DEV_COMPOSE) logs -f $(SERVICE)
+
+logs-search: SERVICE=search-service
+logs-search: logs-service
+
+migrations: check-env
 	$(DEV_COMPOSE) up -d postgres
 	@echo "Flyway migrations run when each service starts against its logical database."
 

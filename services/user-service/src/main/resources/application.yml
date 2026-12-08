@@ -1,8 +1,8 @@
 spring:
   application.name: user-service
   datasource:
-    url: ${DATABASE_URL:jdbc:postgresql://${POSTGRES_HOST:postgres}:5432/user_db}
-    username: ${POSTGRES_USER:farevoya}
-    password: ${POSTGRES_PASSWORD:farevoya}
-server.port: ${SERVER_PORT:8080}
+    url: ${USER_DATABASE_URL}
+    username: ${POSTGRES_USER}
+    password: ${POSTGRES_PASSWORD}
+server.port: ${SERVER_PORT}
 management.endpoints.web.exposure.include: health,info,prometheus

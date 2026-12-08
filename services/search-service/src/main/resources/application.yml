@@ -1,9 +1,9 @@
 spring:
   application.name: search-service
   datasource:
-    url: ${DATABASE_URL:jdbc:postgresql://${POSTGRES_HOST:postgres}:5432/search_db}
-    username: ${POSTGRES_USER:farevoya}
-    password: ${POSTGRES_PASSWORD:farevoya}
+    url: ${SEARCH_DATABASE_URL}
+    username: ${POSTGRES_USER}
+    password: ${POSTGRES_PASSWORD}
   flyway.enabled: true
-server.port: ${SERVER_PORT:8080}
+server.port: ${SERVER_PORT}
 management.endpoints.web.exposure.include: health,info,prometheus

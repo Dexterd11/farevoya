@@ -16,13 +16,11 @@ import java.time.LocalDateTime
 import java.time.OffsetDateTime
 import java.time.ZoneId
 import org.springframework.beans.factory.annotation.Value
-import org.springframework.boot.autoconfigure.condition.ConditionalOnExpression
 import org.springframework.http.MediaType
 import org.springframework.stereotype.Component
 import org.springframework.web.client.RestClient
 
 @Component
-@ConditionalOnExpression("'\${IGNAV_API_KEY:}'.trim().isNotEmpty()")
 class IgnavFlightSupplierAdapter(
     @Value("\${IGNAV_BASE_URL}") baseUrl: String,
     @Value("\${IGNAV_API_KEY}") apiKey: String,

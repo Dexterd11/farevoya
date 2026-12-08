@@ -31,12 +31,21 @@ Each Kotlin service owns its Gradle build, configuration, migrations, tests, Doc
 
 ## Local Development
 
+Create the root local environment file and fill it with local-only values:
+
 ```bash
-cp deployment/.env.example deployment/.env
-make start
+cp .env.example .env
+```
+
+Start the development stack with the same environment file used by local IDE runs:
+
+```bash
+docker compose --env-file .env up --build -d
 ```
 
 Only Nginx is intended to be public. Development infrastructure exposes PostgreSQL (`5432`), Redis (`6379`), Kafka (`9092`), Prometheus (`9090`), and Grafana (`3000`) for local debugging.
+
+To run one service directly from IntelliJ IDEA, install and enable the EnvFile plugin, add the repository root `.env` to the run configuration's EnvFile entries, and select the service's Spring Boot main class. The service-specific database URL in `.env` is then loaded into the same process environment as it is in Compose.
 
 Useful commands:
 
@@ -47,6 +56,8 @@ Useful commands:
 make service-build SERVICE=search-service
 make service-test SERVICE=search-service
 make service-docker SERVICE=search-service
+make start-service SERVICE=search-service
+make logs-service SERVICE=search-service
 make build-all
 make test-all
 make stop
