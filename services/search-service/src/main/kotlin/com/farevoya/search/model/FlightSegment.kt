@@ -1,5 +1,6 @@
 package com.farevoya.search.model
 
+import com.farevoya.search.dto.CabinClass
 import java.time.Duration
 import java.time.OffsetDateTime
 

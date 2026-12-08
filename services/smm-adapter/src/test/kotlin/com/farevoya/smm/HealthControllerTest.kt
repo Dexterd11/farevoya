@@ -1,5 +1,6 @@
 package com.farevoya.smm
 
+import com.farevoya.smm.controller.HealthController
 import kotlin.test.Test
 import kotlin.test.assertEquals
 

@@ -1,5 +1,6 @@
 package com.farevoya.chat
 
+import com.farevoya.chat.controller.HealthController
 import kotlin.test.Test
 import kotlin.test.assertEquals
 

@@ -1,5 +1,6 @@
 package com.farevoya.monitoring
 
+import com.farevoya.monitoring.controller.HealthController
 import kotlin.test.Test
 import kotlin.test.assertEquals
 

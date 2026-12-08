@@ -36,6 +36,10 @@ services:
   search-service:
     image: ${SEARCH_SERVICE_IMAGE:-ghcr.io/dexterd11/farevoya-search-service:latest}
     restart: unless-stopped
+    environment:
+      IGNAV_API_KEY: ${IGNAV_API_KEY}
+      IGNAV_BASE_URL: ${IGNAV_BASE_URL:-https://ignav.com}
+      IGNAV_MARKET: ${IGNAV_MARKET:-US}
     depends_on: [postgres, redis, kafka]
 
   chat-adapter:

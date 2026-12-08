@@ -38,8 +38,12 @@ services:
 
   search-service:
     build: ../services/search-service
-    environment: { SERVER_PORT: 8080, REDIS_HOST: redis, KAFKA_BROKERS: kafka:9092 }
-    depends_on: [postgres, redis, kafka]
+    environment:
+      SERVER_PORT: 8080
+      IGNAV_API_KEY: ${IGNAV_API_KEY:-}
+      IGNAV_BASE_URL: ${IGNAV_BASE_URL:-https://ignav.com}
+      IGNAV_MARKET: ${IGNAV_MARKET:-US}
+    depends_on: [postgres]
 
   chat-adapter:
     build: ../services/chat-adapter

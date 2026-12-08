@@ -1,6 +1,6 @@
 package com.farevoya.search
 
-import com.farevoya.search.adapter.inbound.rest.HealthController
+import com.farevoya.search.controller.HealthController
 import kotlin.test.Test
 import kotlin.test.assertEquals
 

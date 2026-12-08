@@ -1,13 +1,19 @@
-ENV_FILE ?= deployment/.env.example
+ENV_FILE ?= deployment/.env
 DEV_COMPOSE = docker compose --env-file $(ENV_FILE) -f deployment/docker-compose.dev.yml
 PROD_COMPOSE = docker compose --env-file deployment/.env -f deployment/docker-compose.prod.yml
 SERVICE ?= search-service
 SERVICES = search-service chat-adapter conversation-service monitoring-service smm-adapter user-service deals-service notification-service
 
-.PHONY: start restart stop logs migrations clean service-build service-test service-docker build-all test-all docker-all frontend-build
+.PHONY: start start-service start-search restart stop logs migrations clean service-build service-test service-docker build-all test-all docker-all frontend-build
 
 start:
 	$(DEV_COMPOSE) up --build -d
+
+start-service:
+	$(DEV_COMPOSE) up --build -d $(SERVICE)
+
+start-search: SERVICE=search-service
+start-search: start-service
 
 restart:
 	$(DEV_COMPOSE) down

@@ -5,7 +5,5 @@ spring:
     username: ${POSTGRES_USER:farevoya}
     password: ${POSTGRES_PASSWORD:farevoya}
   flyway.enabled: true
-  data.redis.host: ${REDIS_HOST:redis}
-  kafka.bootstrap-servers: ${KAFKA_BROKERS:kafka:9092}
 server.port: ${SERVER_PORT:8080}
 management.endpoints.web.exposure.include: health,info,prometheus

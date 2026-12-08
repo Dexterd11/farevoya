@@ -1,5 +1,6 @@
 package com.farevoya.deals
 
+import com.farevoya.deals.controller.HealthController
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
