@@ -8,3 +8,8 @@ build/
 .env
 .env.local
 .env.production
+deployment/.env
+node_modules/
+.next/
+.terraform/
+terraform.tfstate*

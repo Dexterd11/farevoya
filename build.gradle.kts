@@ -1,43 +1,44 @@
-plugins {
-    id("org.springframework.boot") version "3.4.1"
-    id("io.spring.dependency-management") version "1.1.7"
-    kotlin("jvm") version "2.1.0"
-    kotlin("plugin.spring") version "2.1.0"
-    kotlin("plugin.jpa") version "2.1.0"
-}
-
 group = "com.farevoya"
 version = "0.0.1-SNAPSHOT"
-
-java {
-    toolchain {
-        languageVersion = JavaLanguageVersion.of(17)
-    }
-}
 
 repositories {
     mavenCentral()
 }
 
-dependencies {
-    implementation("org.springframework.boot:spring-boot-starter-web")
-    implementation("org.springframework.boot:spring-boot-starter-validation")
-    implementation("org.springframework.boot:spring-boot-starter-data-jpa")
-    implementation("com.fasterxml.jackson.module:jackson-module-kotlin")
-    implementation("org.jetbrains.kotlin:kotlin-reflect")
-    runtimeOnly("org.postgresql:postgresql")
+val serviceProjects = subprojects.filter { it.buildFile.exists() }
 
-    testImplementation("org.springframework.boot:spring-boot-starter-test")
-    testImplementation("org.jetbrains.kotlin:kotlin-test-junit5")
-    testRuntimeOnly("org.junit.platform:junit-platform-launcher")
+tasks.register("buildAll") {
+    group = "build"
+    description = "Builds every backend service in the monorepo."
+    dependsOn(serviceProjects.map { "${it.path}:build" })
 }
 
-kotlin {
-    compilerOptions {
-        freeCompilerArgs.addAll("-Xjsr305=strict")
-    }
+tasks.register("testAll") {
+    group = "verification"
+    description = "Runs tests for every backend service in the monorepo."
+    dependsOn(serviceProjects.map { "${it.path}:test" })
 }
 
-tasks.withType<Test> {
-    useJUnitPlatform()
+tasks.register("cleanAll") {
+    group = "build"
+    description = "Cleans every backend service in the monorepo."
+    dependsOn(serviceProjects.map { "${it.path}:clean" })
+}
+
+tasks.register("build") {
+    group = "build"
+    description = "Builds all backend services."
+    dependsOn("buildAll")
+}
+
+tasks.register("test") {
+    group = "verification"
+    description = "Tests all backend services."
+    dependsOn("testAll")
+}
+
+tasks.register("clean") {
+    group = "build"
+    description = "Cleans all backend services."
+    dependsOn("cleanAll")
 }

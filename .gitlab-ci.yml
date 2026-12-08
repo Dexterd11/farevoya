@@ -1,0 +1,78 @@
+stages:
+  - test
+  - build
+  - docker
+
+variables:
+  GRADLE_OPTS: "-Dorg.gradle.daemon=false"
+  DOCKER_TLS_CERTDIR: "/certs"
+
+service_tests:
+  stage: test
+  image: gradle:8.12-jdk17
+  parallel:
+    matrix:
+      - SERVICE:
+          - search-service
+          - chat-adapter
+          - conversation-service
+          - monitoring-service
+          - smm-adapter
+          - user-service
+          - deals-service
+          - notification-service
+  script:
+    - gradle -p services/${SERVICE} clean test --no-daemon
+  artifacts:
+    when: always
+    reports:
+      junit: services/${SERVICE}/build/test-results/test/*.xml
+
+frontend_build:
+  stage: test
+  image: node:22-alpine
+  script:
+    - cd frontend/web-app
+    - npm install
+    - npm run build
+
+service_builds:
+  stage: build
+  image: gradle:8.12-jdk17
+  parallel:
+    matrix:
+      - SERVICE:
+          - search-service
+          - chat-adapter
+          - conversation-service
+          - monitoring-service
+          - smm-adapter
+          - user-service
+          - deals-service
+          - notification-service
+  script:
+    - gradle -p services/${SERVICE} clean bootJar --no-daemon
+  needs: [service_tests]
+
+docker_images:
+  stage: docker
+  image: docker:27
+  services:
+    - docker:27-dind
+  parallel:
+    matrix:
+      - SERVICE:
+          - search-service
+          - chat-adapter
+          - conversation-service
+          - monitoring-service
+          - smm-adapter
+          - user-service
+          - deals-service
+          - notification-service
+  script:
+    - docker build --tag ${CI_REGISTRY_IMAGE}/${SERVICE}:${CI_COMMIT_SHA} services/${SERVICE}
+    - docker push ${CI_REGISTRY_IMAGE}/${SERVICE}:${CI_COMMIT_SHA}
+  needs: [service_builds]
+  rules:
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'

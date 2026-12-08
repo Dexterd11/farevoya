@@ -1,0 +1,10 @@
+spring:
+  application.name: conversation-service
+  datasource:
+    url: ${DATABASE_URL:jdbc:postgresql://${POSTGRES_HOST:postgres}:5432/conversation_db}
+    username: ${POSTGRES_USER:farevoya}
+    password: ${POSTGRES_PASSWORD:farevoya}
+  data.redis.host: ${REDIS_HOST:redis}
+  kafka.bootstrap-servers: ${KAFKA_BROKERS:kafka:9092}
+server.port: ${SERVER_PORT:8080}
+management.endpoints.web.exposure.include: health,info,prometheus
