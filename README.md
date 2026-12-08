@@ -66,4 +66,4 @@ Backups and restores are available through `deployment/scripts/backup.sh` and `d
 
 ## Technology
 
-Kotlin, Spring Boot, REST, WebClient, Kafka, PostgreSQL, Flyway, Redis, JUnit, Mockito, Testcontainers, Docker Compose, Nginx, Prometheus, Grafana, OpenTelemetry, GitLab CI, and Hetzner.
+Kotlin, Spring Boot, REST, WebClient, Kafka, PostgreSQL, Flyway, Redis, JUnit, Mockito, Testcontainers, Docker Compose, Nginx, Prometheus, Grafana, OpenTelemetry, GitHub Actions, and Hetzner.

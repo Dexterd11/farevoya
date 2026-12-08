@@ -1,7 +1,8 @@
 package com.farevoya.search.application.port.inbound
 
-import com.farevoya.search.domain.model.FlightSearch
+import com.farevoya.search.model.FlightSearchRequest
+import com.farevoya.search.model.FlightSearchResponse
 
 fun interface SearchFlightsUseCase {
-    fun search(query: FlightSearch): List<FlightSearch>
+    fun search(request: FlightSearchRequest): FlightSearchResponse
 }

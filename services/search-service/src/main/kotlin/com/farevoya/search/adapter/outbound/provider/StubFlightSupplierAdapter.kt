@@ -1,10 +1,11 @@
 package com.farevoya.search.adapter.outbound.provider
 
 import com.farevoya.search.application.port.outbound.FlightSupplierPort
-import com.farevoya.search.domain.model.FlightSearch
+import com.farevoya.search.model.FlightOffer
+import com.farevoya.search.model.FlightSearchRequest
 import org.springframework.stereotype.Component
 
 @Component
 class StubFlightSupplierAdapter : FlightSupplierPort {
-    override fun search(query: FlightSearch): List<FlightSearch> = listOf(query)
+    override fun search(request: FlightSearchRequest): List<FlightOffer> = emptyList()
 }
