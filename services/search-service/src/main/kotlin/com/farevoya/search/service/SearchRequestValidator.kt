@@ -42,6 +42,15 @@ class SearchRequestValidator(
         if (request.adults !in 1..9) {
             throw InvalidSearchRequestException("adults", "Adults must be between 1 and 9")
         }
+        if (request.maxStops != null && request.maxStops !in 0..9) {
+            throw InvalidSearchRequestException("maxStops", "Maximum stops must be between 0 and 9")
+        }
+        if (request.page < 1) {
+            throw InvalidSearchRequestException("page", "Page must be at least 1")
+        }
+        if (request.pageSize !in 1..100) {
+            throw InvalidSearchRequestException("pageSize", "Page size must be between 1 and 100")
+        }
 
         return request.copy(origin = origin, destination = destination)
     }

@@ -1,0 +1,30 @@
+{
+  "itineraries": [
+    {
+      "ignav_id": "offer-1",
+      "price": { "amount": 325, "currency": "USD" },
+      "cabin_class": "economy",
+      "bags": { "carry_on": 1, "checked": 2 },
+      "outbound": {
+        "carrier": "DL",
+        "duration_minutes": 360,
+        "segments": [
+          {
+            "marketing_carrier_code": "DL",
+            "flight_number": "123",
+            "operating_carrier_name": "Delta Air Lines",
+            "departure_airport": "SFO",
+            "departure_time_local": "2027-01-07T08:30:00",
+            "departure_timezone": "America/Los_Angeles",
+            "arrival_airport": "JFK",
+            "arrival_time_local": "2027-01-07T17:30:00",
+            "arrival_timezone": "America/New_York",
+            "duration_minutes": 360,
+            "aircraft": "A321",
+            "unused_field": "ignored"
+          }
+        ]
+      }
+    }
+  ]
+}

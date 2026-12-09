@@ -4,8 +4,19 @@ spring:
     url: ${SEARCH_DATABASE_URL}
     username: ${POSTGRES_USER}
     password: ${POSTGRES_PASSWORD}
+  data.redis:
+    host: ${REDIS_HOST:localhost}
+    port: ${REDIS_PORT:6379}
   flyway.enabled: true
 server.port: ${SERVER_PORT}
 management.endpoints.web.exposure.include: health,info,prometheus
 airport-data-file: ${AIRPORT_DATA_FILE:importData/airport-codes.csv}
 airline-data-file: ${AIRLINE_DATA_FILE:importData/iata_airlines.csv}
+search-cache:
+  ttl: ${SEARCH_CACHE_TTL:PT5M}
+ignav:
+  connect-timeout: ${IGNAV_CONNECT_TIMEOUT:PT2S}
+  read-timeout: ${IGNAV_READ_TIMEOUT:PT8S}
+  max-attempts: ${IGNAV_MAX_ATTEMPTS:3}
+  retry-backoff: ${IGNAV_RETRY_BACKOFF:PT0.2S}
+  requests-per-second: ${IGNAV_REQUESTS_PER_SECOND:5}

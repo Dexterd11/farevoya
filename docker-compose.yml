@@ -45,12 +45,14 @@ services:
       SEARCH_DATABASE_URL: ${SEARCH_DATABASE_URL:?Missing SEARCH_DATABASE_URL}
       POSTGRES_USER: ${POSTGRES_USER:?Missing POSTGRES_USER}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Missing POSTGRES_PASSWORD}
+      REDIS_HOST: ${REDIS_HOST:-redis}
+      REDIS_PORT: ${REDIS_PORT:-6379}
       AIRPORT_DATA_FILE: ${AIRPORT_DATA_FILE:-importData/airport-codes.csv}
       AIRLINE_DATA_FILE: ${AIRLINE_DATA_FILE:-importData/iata_airlines.csv}
       IGNAV_API_KEY: ${IGNAV_API_KEY:?Missing IGNAV_API_KEY}
       IGNAV_BASE_URL: ${IGNAV_BASE_URL:?Missing IGNAV_BASE_URL}
       IGNAV_MARKET: ${IGNAV_MARKET:?Missing IGNAV_MARKET}
-    depends_on: [postgres]
+    depends_on: [postgres, redis]
     volumes:
       - ./importData:/app/importData:ro
 

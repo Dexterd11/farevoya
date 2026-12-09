@@ -17,18 +17,28 @@ import java.time.OffsetDateTime
 import java.time.ZoneId
 import org.springframework.beans.factory.annotation.Value
 import org.springframework.http.MediaType
+import org.springframework.http.client.JdkClientHttpRequestFactory
 import org.springframework.stereotype.Component
+import org.springframework.web.client.ResourceAccessException
+import org.springframework.web.client.RestClientResponseException
 import org.springframework.web.client.RestClient
 
 @Component
 class IgnavFlightSupplierAdapter(
     @Value("\${IGNAV_BASE_URL}") baseUrl: String,
     @Value("\${IGNAV_API_KEY}") apiKey: String,
-    @Value("\${IGNAV_MARKET}") private val market: String
+    @Value("\${IGNAV_MARKET}") private val market: String,
+    @Value("\${ignav.connect-timeout:PT2S}") connectTimeout: Duration = Duration.ofSeconds(2),
+    @Value("\${ignav.read-timeout:PT8S}") readTimeout: Duration = Duration.ofSeconds(8),
+    @Value("\${ignav.max-attempts:3}") private val maxAttempts: Int = 3,
+    @Value("\${ignav.retry-backoff:PT0.2S}") private val retryBackoff: Duration = Duration.ofMillis(200),
+    @Value("\${ignav.requests-per-second:5}") requestsPerSecond: Int = 5
 ) : FlightSupplierPort {
+    private val rateLimiter = ProviderRateLimiter(requestsPerSecond)
     private val client = RestClient.builder()
         .baseUrl(baseUrl)
         .defaultHeader("X-Api-Key", apiKey)
+        .requestFactory(JdkClientHttpRequestFactory(java.net.http.HttpClient.newBuilder().connectTimeout(connectTimeout).build()).also { it.setReadTimeout(readTimeout) })
         .build()
 
     override fun search(request: FlightSearchRequest): List<FlightOffer> {
@@ -39,19 +49,41 @@ class IgnavFlightSupplierAdapter(
             returnDate = request.returnDate?.toString(),
             adults = request.adults,
             cabinClass = request.cabinClass.toIgnavValue(),
-            maxStops = if (request.directOnly) 0 else null,
+            maxStops = request.maxStops ?: if (request.directOnly) 0 else null,
             market = market
         )
         val path = if (request.returnDate == null) "/api/fares/one-way" else "/api/fares/round-trip"
-        val response = client.post()
-            .uri(path)
-            .contentType(MediaType.APPLICATION_JSON)
-            .body(body)
-            .retrieve()
-            .body(IgnavFareResponse::class.java)
+        val response = executeWithRetry {
+            client.post()
+                .uri(path)
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(body)
+                .retrieve()
+                .body(IgnavFareResponse::class.java)
+        }
             ?: return emptyList()
 
         return response.itineraries.map { it.toFlightOffer() }
+    }
+
+    private fun <T> executeWithRetry(block: () -> T): T {
+        var attempt = 1
+        while (true) {
+            rateLimiter.acquire()
+            try {
+                return block()
+            } catch (exception: Exception) {
+                if (attempt >= maxAttempts || !isTransient(exception)) throw exception
+                Thread.sleep(retryBackoff.toMillis() * (1L shl (attempt - 1)))
+                attempt++
+            }
+        }
+    }
+
+    private fun isTransient(exception: Exception): Boolean = when (exception) {
+        is ResourceAccessException -> true
+        is RestClientResponseException -> exception.statusCode.value() == 429 || exception.statusCode.is5xxServerError
+        else -> false
     }
 
     private fun IgnavItinerary.toFlightOffer(): FlightOffer = FlightOffer(
@@ -96,6 +128,22 @@ class IgnavFlightSupplierAdapter(
     private fun parseTimestamp(utc: String?, local: String, timezone: String?): OffsetDateTime =
         utc?.let(OffsetDateTime::parse)
             ?: LocalDateTime.parse(local).atZone(ZoneId.of(timezone ?: "UTC")).toOffsetDateTime()
+}
+
+private class ProviderRateLimiter(requestsPerSecond: Int) {
+    private val intervalNanos = if (requestsPerSecond > 0) 1_000_000_000L / requestsPerSecond else 0L
+    private var nextRequestNanos = 0L
+
+    @Synchronized
+    fun acquire() {
+        if (intervalNanos == 0L) return
+        val now = System.nanoTime()
+        val waitNanos = nextRequestNanos - now
+        if (waitNanos > 0) {
+            Thread.sleep(waitNanos / 1_000_000L, (waitNanos % 1_000_000L).toInt())
+        }
+        nextRequestNanos = maxOf(System.nanoTime(), nextRequestNanos) + intervalNanos
+    }
 }
 
 private fun CabinClass.toIgnavValue(): String = name.lowercase()
