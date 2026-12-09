@@ -5,6 +5,12 @@ import com.farevoya.search.dto.SearchAggregations
 import com.farevoya.search.model.FlightOffer
 import org.springframework.stereotype.Service
 
+data class RankedFlightResults(
+    val offers: List<FlightOffer>,
+    val totalOffers: Int,
+    val aggregations: SearchAggregations
+)
+
 data class ProcessedFlightResults(
     val offers: List<FlightOffer>,
     val totalOffers: Int,
@@ -16,7 +22,10 @@ data class ProcessedFlightResults(
 
 @Service
 class FlightResultProcessor {
-    fun process(offers: List<FlightOffer>, request: FlightSearchRequest): ProcessedFlightResults {
+    fun process(offers: List<FlightOffer>, request: FlightSearchRequest): ProcessedFlightResults =
+        paginate(rank(offers, request), request)
+
+    fun rank(offers: List<FlightOffer>, request: FlightSearchRequest): RankedFlightResults {
         val rankedOffers = offers
             .asSequence()
             .filter(::isUsable)
@@ -26,7 +35,15 @@ class FlightResultProcessor {
             .sortedWith(compareBy<FlightOffer> { it.price.amount }.thenBy { durationMinutes(it) }.thenBy { stops(it) })
             .toList()
 
-        val totalOffers = rankedOffers.size
+        return RankedFlightResults(
+            offers = rankedOffers,
+            totalOffers = rankedOffers.size,
+            aggregations = aggregate(rankedOffers)
+        )
+    }
+
+    fun paginate(results: RankedFlightResults, request: FlightSearchRequest): ProcessedFlightResults {
+        val totalOffers = results.totalOffers
         val pageSize = request.pageSize.coerceIn(1, 100)
         val totalPages = if (totalOffers == 0) 0 else (totalOffers + pageSize - 1) / pageSize
         val page = request.page.coerceAtLeast(1).coerceAtMost(totalPages.coerceAtLeast(1))
@@ -34,12 +51,12 @@ class FlightResultProcessor {
         val toIndex = (fromIndex + pageSize).coerceAtMost(totalOffers)
 
         return ProcessedFlightResults(
-            offers = rankedOffers.subList(fromIndex, toIndex),
+            offers = results.offers.subList(fromIndex, toIndex),
             totalOffers = totalOffers,
             page = page,
             pageSize = pageSize,
             totalPages = totalPages,
-            aggregations = aggregate(rankedOffers)
+            aggregations = results.aggregations
         )
     }
 

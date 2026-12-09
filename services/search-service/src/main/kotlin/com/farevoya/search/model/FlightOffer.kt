@@ -8,5 +8,6 @@ data class FlightOffer(
     val baggage: Baggage? = null,
     val source: String,
     val bookingUrl: String? = null,
-    val fareBrand: String? = null
+    val fareBrand: String? = null,
+    val cached: Boolean = false
 )

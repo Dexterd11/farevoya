@@ -20,22 +20,23 @@ class SearchFlightsServiceCacheTest {
     @Test
     fun `returns cached results without calling provider`() {
         val request = FlightSearchRequest("SFO", "JFK", LocalDate.of(2027, 1, 7))
-        val cached = ProcessedFlightResults(
+        val cached = RankedFlightResults(
             offers = emptyList(),
             totalOffers = 0,
-            page = 1,
-            pageSize = 20,
-            totalPages = 0,
             aggregations = SearchAggregations()
         )
         Mockito.`when`(validator.validate(request)).thenReturn(request)
         Mockito.`when`(cache.get(request)).thenReturn(cached)
+        Mockito.`when`(processor.paginate(cached, request)).thenReturn(
+            ProcessedFlightResults(emptyList(), 0, 1, 20, 0, SearchAggregations())
+        )
 
         val response = service.search(request)
 
         assertEquals(0, response.totalOffers)
         assertEquals(0, response.totalPages)
-        Mockito.verifyNoInteractions(supplier, airportSearch, processor)
+        Mockito.verifyNoInteractions(supplier, airportSearch)
+        Mockito.verify(processor).paginate(cached, request)
         Mockito.verify(cache).get(request)
         Mockito.verifyNoMoreInteractions(cache)
     }
