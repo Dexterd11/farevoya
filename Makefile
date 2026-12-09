@@ -15,8 +15,8 @@ start: check-env
 start-service: check-env
 	$(DEV_COMPOSE) up --build -d $(SERVICE)
 
-start-search: SERVICE=search-service
-start-search: start-service
+start-search: check-env
+	$(DEV_COMPOSE) up --build -d search-service web-app nginx
 
 restart: check-env
 	$(DEV_COMPOSE) down

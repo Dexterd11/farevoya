@@ -7,3 +7,4 @@ spring:
   flyway.enabled: true
 server.port: ${SERVER_PORT}
 management.endpoints.web.exposure.include: health,info,prometheus
+airport-data-file: ${AIRPORT_DATA_FILE:importData/airport-codes.csv}
