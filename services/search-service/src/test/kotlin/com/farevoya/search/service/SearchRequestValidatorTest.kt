@@ -88,6 +88,17 @@ class SearchRequestValidatorTest {
         assertThrows<InvalidSearchRequestException> { validator.validate(request(adults = 10)) }
     }
 
+    @Test
+    fun `rejects invalid result processing options`() {
+        Mockito.`when`(airportRepository.findExistingIataCodes(setOf("SFO", "JFK")))
+            .thenReturn(setOf("SFO", "JFK"))
+
+        assertThrows<InvalidSearchRequestException> { validator.validate(request().copy(maxStops = -1)) }
+        assertThrows<InvalidSearchRequestException> { validator.validate(request().copy(maxStops = 10)) }
+        assertThrows<InvalidSearchRequestException> { validator.validate(request().copy(page = 0)) }
+        assertThrows<InvalidSearchRequestException> { validator.validate(request().copy(pageSize = 101)) }
+    }
+
     private fun request(
         origin: String = "SFO",
         destination: String = "JFK",

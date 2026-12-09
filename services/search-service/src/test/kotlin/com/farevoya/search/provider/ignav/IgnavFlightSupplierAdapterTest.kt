@@ -7,6 +7,7 @@ import java.net.InetSocketAddress
 import java.nio.charset.StandardCharsets
 import java.time.LocalDate
 import java.util.concurrent.atomic.AtomicReference
+import java.util.concurrent.atomic.AtomicInteger
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import org.junit.jupiter.api.Test
@@ -53,6 +54,64 @@ class IgnavFlightSupplierAdapterTest {
         }
     }
 
+    @Test
+    fun `retries transient provider errors and succeeds`() {
+        val attempts = AtomicInteger(0)
+        val server = HttpServer.create(InetSocketAddress("127.0.0.1", 0), 0)
+        server.createContext("/") { exchange ->
+            val attempt = attempts.incrementAndGet()
+            val status = if (attempt == 1) 503 else 200
+            val body = if (status == 200) successResponse() else "{\"error\":\"retry\"}"
+            val bytes = body.toByteArray(StandardCharsets.UTF_8)
+            exchange.responseHeaders.add("Content-Type", "application/json")
+            exchange.sendResponseHeaders(status, bytes.size.toLong())
+            exchange.responseBody.use { it.write(bytes) }
+        }
+        server.start()
+        try {
+            val offers = IgnavFlightSupplierAdapter(
+                "http://127.0.0.1:${server.address.port}",
+                "test-api-key",
+                "US",
+                maxAttempts = 2,
+                retryBackoff = java.time.Duration.ZERO,
+                requestsPerSecond = 0
+            ).search(request())
+
+            assertEquals(2, attempts.get())
+            assertEquals("offer-1", offers.single().id)
+        } finally {
+            server.stop(0)
+        }
+    }
+
+    @Test
+    fun `fails on provider read timeout without retry when configured`() {
+        val server = HttpServer.create(InetSocketAddress("127.0.0.1", 0), 0)
+        server.createContext("/") { exchange ->
+            Thread.sleep(150)
+            val bytes = "{\"itineraries\":[]}".toByteArray(StandardCharsets.UTF_8)
+            exchange.responseHeaders.add("Content-Type", "application/json")
+            exchange.sendResponseHeaders(200, bytes.size.toLong())
+            exchange.responseBody.use { it.write(bytes) }
+        }
+        server.start()
+        try {
+            assertFailsWith<org.springframework.web.client.ResourceAccessException> {
+                IgnavFlightSupplierAdapter(
+                    "http://127.0.0.1:${server.address.port}",
+                    "test-api-key",
+                    "US",
+                    readTimeout = java.time.Duration.ofMillis(25),
+                    maxAttempts = 1,
+                    requestsPerSecond = 0
+                ).search(request())
+            }
+        } finally {
+            server.stop(0)
+        }
+    }
+
     private fun adapter(server: HttpServer) = IgnavFlightSupplierAdapter(
         "http://127.0.0.1:${server.address.port}",
         "test-api-key",
@@ -73,38 +132,7 @@ class IgnavFlightSupplierAdapterTest {
         directOnly = directOnly
     )
 
-    private fun successResponse() = """
-        {
-          "itineraries": [
-            {
-              "ignav_id": "offer-1",
-              "price": { "amount": 325, "currency": "USD" },
-              "cabin_class": "economy",
-              "bags": { "carry_on": 1, "checked": 2 },
-              "outbound": {
-                "carrier": "DL",
-                "duration_minutes": 360,
-                "segments": [
-                  {
-                    "marketing_carrier_code": "DL",
-                    "flight_number": "123",
-                    "operating_carrier_name": "Delta Air Lines",
-                    "departure_airport": "SFO",
-                    "departure_time_local": "2027-01-07T08:30:00",
-                    "departure_timezone": "America/Los_Angeles",
-                    "arrival_airport": "JFK",
-                    "arrival_time_local": "2027-01-07T17:30:00",
-                    "arrival_timezone": "America/New_York",
-                    "duration_minutes": 360,
-                    "aircraft": "A321",
-                    "unused_field": "ignored"
-                  }
-                ]
-              }
-            }
-          ]
-        }
-    """.trimIndent()
+    private fun successResponse() = javaClass.getResource("/fixtures/ignav/one-way-response.json")!!.readText()
 
     private fun withServer(
         responseBody: String,

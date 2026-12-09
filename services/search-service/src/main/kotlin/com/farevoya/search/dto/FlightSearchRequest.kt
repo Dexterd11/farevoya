@@ -19,7 +19,15 @@ data class FlightSearchRequest(
     val adults: Int = 1,
     val cabinClass: CabinClass = CabinClass.ECONOMY,
     val currency: String = "EUR",
-    val directOnly: Boolean = false
+    val directOnly: Boolean = false,
+    @field:Min(0)
+    @field:Max(9)
+    val maxStops: Int? = null,
+    @field:Min(1)
+    val page: Int = 1,
+    @field:Min(1)
+    @field:Max(100)
+    val pageSize: Int = 20
 )
 
 enum class CabinClass {
