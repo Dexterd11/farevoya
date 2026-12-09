@@ -6,13 +6,15 @@ type TripType = 'round-trip' | 'one-way';
 type CabinClass = 'ECONOMY' | 'PREMIUM_ECONOMY' | 'BUSINESS' | 'FIRST';
 
 type FlightSegment = {
-  departure: { iataCode: string };
-  arrival: { iataCode: string };
+  departure: { iataCode: string; name?: string | null };
+  arrival: { iataCode: string; name?: string | null };
   departureAt: string;
   arrivalAt: string;
   marketingAirline: { iataCode: string; name?: string | null };
+  operatingAirline?: { iataCode: string; name?: string | null } | null;
   flightNumber: string;
   duration: string;
+  aircraft?: string | null;
 };
 
 type FlightOffer = {
@@ -24,6 +26,11 @@ type FlightOffer = {
 
 type SearchResponse = {
   offers: FlightOffer[];
+};
+
+type SearchErrorResponse = {
+  code?: string;
+  message?: string;
 };
 
 type AirportSuggestion = {
@@ -57,6 +64,10 @@ function formatDuration(value: string) {
   return `${hours}${minutes}`.trim();
 }
 
+function formatDateTime(value: string) {
+  return new Intl.DateTimeFormat('en', { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }).format(new Date(value));
+}
+
 export default function HomePage() {
   const [tripType, setTripType] = useState<TripType>('round-trip');
   const [search, setSearch] = useState(defaultSearch);
@@ -87,7 +98,10 @@ export default function HomePage() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(body)
       });
-      if (!response.ok) throw new Error(`Search failed (${response.status})`);
+      if (!response.ok) {
+        const payload = (await response.json().catch(() => null)) as SearchErrorResponse | null;
+        throw new Error(formatSearchError(response.status, payload));
+      }
       const data = (await response.json()) as SearchResponse;
       setOffers(data.offers ?? []);
       setSearched(true);
@@ -160,6 +174,22 @@ export default function HomePage() {
   );
 }
 
+function formatSearchError(status: number, payload: SearchErrorResponse | null) {
+  switch (payload?.code) {
+    case 'INVALID_SEARCH_REQUEST':
+    case 'INVALID_REQUEST_BODY':
+      return payload.message ?? 'Check the search details and try again.';
+    case 'PROVIDER_UNAVAILABLE':
+      return 'Flight search is temporarily unavailable. Please try again shortly.';
+    case 'PROVIDER_ERROR':
+      return 'The flight provider could not process this search. Try different airports or dates.';
+    case 'DATABASE_UNAVAILABLE':
+      return 'Search data is temporarily unavailable. Please try again shortly.';
+    default:
+      return payload?.message ?? `Search failed (${status}). Please try again.`;
+  }
+}
+
 function AirportField({ label, displayValue, onTextChange, onSelect }: { label: string; displayValue: string; onTextChange: (value: string) => void; onSelect: (code: string, displayValue: string) => void }) {
   const [suggestions, setSuggestions] = useState<AirportSuggestion[]>([]);
   const [open, setOpen] = useState(false);
@@ -175,7 +205,7 @@ function AirportField({ label, displayValue, onTextChange, onSelect }: { label: 
     const controller = new AbortController();
     const timer = window.setTimeout(async () => {
       try {
-        const response = await fetch(`/api/search/v1/searches/airports?query=${encodeURIComponent(query)}&limit=6`, { signal: controller.signal });
+        const response = await fetch(`/api/search/v1/airports?query=${encodeURIComponent(query)}&limit=6`, { signal: controller.signal });
         if (!response.ok) return;
         setSuggestions((await response.json()) as AirportSuggestion[]);
         setOpen(true);
@@ -221,6 +251,24 @@ function OfferCard({ offer }: { offer: FlightOffer }) {
         <div className="airline">{offer.itineraries[0]?.segments[0]?.marketingAirline.name ?? offer.itineraries[0]?.segments[0]?.marketingAirline.iataCode ?? 'Airline'}<small>{offer.source}</small></div>
       </div>
       <div className="offer-price"><span>from</span><strong>{new Intl.NumberFormat('en', { style: 'currency', currency: offer.price.currency }).format(offer.price.amount)}</strong><button type="button">View fare <span>↗</span></button></div>
+      <details className="offer-details">
+        <summary>View itinerary details <span>＋</span></summary>
+        <div className="segment-list">
+          {offer.itineraries.map((itinerary, itineraryIndex) => (
+            <div className="itinerary-detail" key={`${offer.id}-details-${itineraryIndex}`}>
+              <div className="detail-heading"><strong>{itineraryIndex === 0 ? 'Outbound' : 'Return'}</strong><span>{formatDuration(itinerary.duration)} total</span></div>
+              {itinerary.segments.map((segment, segmentIndex) => (
+                <div className="segment" key={`${offer.id}-${itineraryIndex}-${segmentIndex}`}>
+                  <div className="segment-time"><strong>{formatTime(segment.departureAt)}</strong><span>{segment.departure.iataCode}{segment.departure.name ? ` (${segment.departure.name})` : ''}</span><small>{formatDateTime(segment.departureAt)}</small></div>
+                  <div className="segment-line"><i /><span>{formatDuration(segment.duration)}</span><i /></div>
+                  <div className="segment-time arrival"><strong>{formatTime(segment.arrivalAt)}</strong><span>{segment.arrival.iataCode}{segment.arrival.name ? ` (${segment.arrival.name})` : ''}</span><small>{formatDateTime(segment.arrivalAt)}</small></div>
+                  <div className="segment-meta"><span>{segment.marketingAirline.name ?? segment.marketingAirline.iataCode} · {segment.flightNumber}</span><small>{segment.aircraft ?? 'Aircraft details unavailable'}{segment.operatingAirline?.name ? ` · operated by ${segment.operatingAirline.name}` : ''}</small></div>
+                </div>
+              ))}
+            </div>
+          ))}
+        </div>
+      </details>
     </article>
   );
 }

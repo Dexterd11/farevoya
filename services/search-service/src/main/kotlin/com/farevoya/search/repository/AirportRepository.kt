@@ -8,6 +8,26 @@ import org.springframework.stereotype.Repository
 class AirportRepository(
     private val jdbcTemplate: JdbcTemplate
 ) {
+    fun findExistingIataCodes(codes: Set<String>): Set<String> {
+        if (codes.isEmpty()) return emptySet()
+        val placeholders = codes.joinToString(",") { "?" }
+        return jdbcTemplate.query(
+            "SELECT DISTINCT iata_code FROM airports WHERE iata_code IN ($placeholders)",
+            { resultSet, _ -> resultSet.getString("iata_code") },
+            *codes.toTypedArray()
+        ).toSet()
+    }
+
+    fun findNamesByIataCodes(codes: Set<String>): Map<String, String> {
+        if (codes.isEmpty()) return emptyMap()
+        val placeholders = codes.joinToString(",") { "?" }
+        return jdbcTemplate.query(
+            "SELECT DISTINCT ON (iata_code) iata_code, name FROM airports WHERE iata_code IN ($placeholders) ORDER BY iata_code, name",
+            { resultSet, _ -> resultSet.getString("iata_code") to resultSet.getString("name") },
+            *codes.toTypedArray()
+        ).toMap()
+    }
+
     fun search(query: String, limit: Int): List<AirportSuggestion> {
         val prefix = "$query%"
         val contains = "%$query%"

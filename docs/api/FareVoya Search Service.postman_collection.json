@@ -28,24 +28,6 @@
   ],
   "item": [
     {
-      "name": "Health",
-      "request": {
-        "method": "GET",
-        "header": [],
-        "url": {
-          "raw": "{{baseUrl}}/api/v1/health",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "api",
-            "v1",
-            "health"
-          ]
-        }
-      }
-    },
-    {
       "name": "Actuator Health",
       "request": {
         "method": "GET",
