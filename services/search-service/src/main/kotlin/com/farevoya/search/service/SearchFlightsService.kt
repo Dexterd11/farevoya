@@ -9,12 +9,16 @@ import org.springframework.stereotype.Service
 
 @Service
 class SearchFlightsService(
-    private val supplier: FlightSupplierPort
+    private val supplier: FlightSupplierPort,
+    private val airportSearch: AirportSearchService,
+    private val requestValidator: SearchRequestValidator
 ) : SearchFlightsUseCase {
-    override fun search(request: FlightSearchRequest): FlightSearchResponse =
-        FlightSearchResponse(
+    override fun search(request: FlightSearchRequest): FlightSearchResponse {
+        val validatedRequest = requestValidator.validate(request)
+        return FlightSearchResponse(
             searchId = UUID.randomUUID().toString(),
-            offers = supplier.search(request),
+            offers = airportSearch.enrich(supplier.search(validatedRequest)),
             searchedAt = OffsetDateTime.now()
         )
+    }
 }

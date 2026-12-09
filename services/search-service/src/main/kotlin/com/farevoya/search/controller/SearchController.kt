@@ -12,7 +12,9 @@ import org.springframework.web.bind.annotation.RestController
 
 @RestController
 @RequestMapping("/api/v1/searches")
-class SearchController(private val searchFlights: SearchFlightsUseCase) {
+class SearchController(
+    private val searchFlights: SearchFlightsUseCase
+) {
     @PostMapping(consumes = [MediaType.APPLICATION_JSON_VALUE], produces = [MediaType.APPLICATION_JSON_VALUE])
     fun search(@Valid @RequestBody request: FlightSearchRequest): FlightSearchResponse =
         searchFlights.search(request)

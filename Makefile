@@ -2,12 +2,16 @@ ENV_FILE ?= .env
 DEV_COMPOSE = docker compose --env-file $(ENV_FILE)
 PROD_COMPOSE = docker compose --env-file deployment/.env -f deployment/docker-compose.prod.yml
 SERVICE ?= search-service
+DB ?= search_db
 SERVICES = search-service chat-adapter conversation-service monitoring-service smm-adapter user-service deals-service notification-service
 
-.PHONY: check-env start start-service start-search restart stop logs logs-service logs-search migrations clean service-build service-test service-docker build-all test-all docker-all frontend-build
+.PHONY: check-env connect-db start start-service start-search restart stop logs logs-service logs-search migrations clean service-build service-test service-docker build-all test-all docker-all frontend-build
 
 check-env:
 	@test -f "$(ENV_FILE)" || (printf 'Missing %s. Run: cp .env.example %s\n' "$(ENV_FILE)" "$(ENV_FILE)" >&2; exit 1)
+
+connect-db: check-env
+	$(DEV_COMPOSE) exec postgres sh -c 'exec psql -U "$$POSTGRES_USER" -d "$(DB)"'
 
 start: check-env
 	$(DEV_COMPOSE) up --build -d
@@ -15,8 +19,8 @@ start: check-env
 start-service: check-env
 	$(DEV_COMPOSE) up --build -d $(SERVICE)
 
-start-search: SERVICE=search-service
-start-search: start-service
+start-search: check-env
+	$(DEV_COMPOSE) up --build -d search-service web-app nginx
 
 restart: check-env
 	$(DEV_COMPOSE) down
