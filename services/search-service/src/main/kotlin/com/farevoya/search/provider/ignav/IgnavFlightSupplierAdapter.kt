@@ -12,9 +12,12 @@ import com.farevoya.search.model.Itinerary
 import com.farevoya.search.model.Money
 import com.farevoya.search.provider.FlightSupplierPort
 import java.time.Duration
+import java.time.Instant
 import java.time.LocalDateTime
 import java.time.OffsetDateTime
 import java.time.ZoneId
+import java.time.ZonedDateTime
+import java.time.format.DateTimeFormatter
 import org.springframework.beans.factory.annotation.Value
 import org.springframework.http.MediaType
 import org.springframework.http.client.JdkClientHttpRequestFactory
@@ -25,21 +28,17 @@ import org.springframework.web.client.RestClient
 
 @Component
 class IgnavFlightSupplierAdapter(
-    @Value("\${IGNAV_BASE_URL}") baseUrl: String,
-    @Value("\${IGNAV_API_KEY}") apiKey: String,
+    @Value("\${IGNAV_BASE_URL}") private val baseUrl: String,
+    @Value("\${IGNAV_API_KEY}") private val apiKey: String,
     @Value("\${IGNAV_MARKET}") private val market: String,
-    @Value("\${ignav.connect-timeout:PT2S}") connectTimeout: Duration = Duration.ofSeconds(2),
-    @Value("\${ignav.read-timeout:PT8S}") readTimeout: Duration = Duration.ofSeconds(8),
+    @Value("\${ignav.connect-timeout:PT2S}") private val connectTimeout: Duration = Duration.ofSeconds(2),
+    @Value("\${ignav.read-timeout:PT8S}") private val readTimeout: Duration = Duration.ofSeconds(8),
     @Value("\${ignav.max-attempts:3}") private val maxAttempts: Int = 3,
     @Value("\${ignav.retry-backoff:PT0.2S}") private val retryBackoff: Duration = Duration.ofMillis(200),
-    @Value("\${ignav.requests-per-second:5}") requestsPerSecond: Int = 5
+    @Value("\${ignav.requests-per-second:5}") requestsPerSecond: Int = 5,
+    @Value("\${ignav.total-timeout:PT10S}") private val totalTimeout: Duration = Duration.ofSeconds(10)
 ) : FlightSupplierPort {
     private val rateLimiter = ProviderRateLimiter(requestsPerSecond)
-    private val client = RestClient.builder()
-        .baseUrl(baseUrl)
-        .defaultHeader("X-Api-Key", apiKey)
-        .requestFactory(JdkClientHttpRequestFactory(java.net.http.HttpClient.newBuilder().connectTimeout(connectTimeout).build()).also { it.setReadTimeout(readTimeout) })
-        .build()
 
     override fun search(request: FlightSearchRequest): List<FlightOffer> {
         val body = IgnavFareRequest(
@@ -53,8 +52,13 @@ class IgnavFlightSupplierAdapter(
             market = market
         )
         val path = if (request.returnDate == null) "/api/fares/one-way" else "/api/fares/round-trip"
-        val response = executeWithRetry {
-            client.post()
+        val response = executeWithRetry { attemptTimeout ->
+            RestClient.builder()
+                .baseUrl(baseUrl)
+                .defaultHeader("X-Api-Key", apiKey)
+                .requestFactory(JdkClientHttpRequestFactory(java.net.http.HttpClient.newBuilder().connectTimeout(connectTimeout.coerceAtMost(attemptTimeout)).build()).also { it.setReadTimeout(attemptTimeout) })
+                .build()
+                .post()
                 .uri(path)
                 .contentType(MediaType.APPLICATION_JSON)
                 .body(body)
@@ -66,18 +70,38 @@ class IgnavFlightSupplierAdapter(
         return response.itineraries.map { it.toFlightOffer() }
     }
 
-    private fun <T> executeWithRetry(block: () -> T): T {
+    private fun <T> executeWithRetry(block: (Duration) -> T): T {
+        val deadline = System.nanoTime() + totalTimeout.toNanos()
         var attempt = 1
         while (true) {
-            rateLimiter.acquire()
+            val remainingNanos = deadline - System.nanoTime()
+            if (remainingNanos <= 0) throw ResourceAccessException("Ignav search deadline exceeded")
+            rateLimiter.acquire(remainingNanos)
             try {
-                return block()
+                val attemptTimeout = Duration.ofNanos(minOf(remainingNanos, readTimeout.toNanos()))
+                return block(attemptTimeout)
             } catch (exception: Exception) {
                 if (attempt >= maxAttempts || !isTransient(exception)) throw exception
-                Thread.sleep(retryBackoff.toMillis() * (1L shl (attempt - 1)))
+                val remainingAfterAttempt = deadline - System.nanoTime()
+                val delay = retryDelay(exception, attempt)
+                if (delay.toNanos() >= remainingAfterAttempt) throw exception
+                Thread.sleep(delay.toMillis(), (delay.toNanos() % 1_000_000L).toInt())
                 attempt++
             }
         }
+    }
+
+    private fun retryDelay(exception: Exception, attempt: Int): Duration {
+        if (exception is RestClientResponseException && exception.statusCode.value() == 429) {
+            val retryAfter = exception.responseHeaders?.getFirst("Retry-After")
+            retryAfter?.toLongOrNull()?.let { return Duration.ofSeconds(it.coerceAtLeast(0)) }
+            retryAfter?.let {
+                runCatching {
+                    return Duration.between(Instant.now(), ZonedDateTime.parse(it, DateTimeFormatter.RFC_1123_DATE_TIME).toInstant()).coerceAtLeast(Duration.ZERO)
+                }
+            }
+        }
+        return retryBackoff.multipliedBy(1L shl (attempt - 1))
     }
 
     private fun isTransient(exception: Exception): Boolean = when (exception) {
@@ -135,11 +159,12 @@ private class ProviderRateLimiter(requestsPerSecond: Int) {
     private var nextRequestNanos = 0L
 
     @Synchronized
-    fun acquire() {
+    fun acquire(maxWaitNanos: Long) {
         if (intervalNanos == 0L) return
         val now = System.nanoTime()
         val waitNanos = nextRequestNanos - now
         if (waitNanos > 0) {
+            if (waitNanos > maxWaitNanos) throw ResourceAccessException("Ignav rate limit wait exceeded search deadline")
             Thread.sleep(waitNanos / 1_000_000L, (waitNanos % 1_000_000L).toInt())
         }
         nextRequestNanos = maxOf(System.nanoTime(), nextRequestNanos) + intervalNanos

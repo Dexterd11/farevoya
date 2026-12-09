@@ -22,6 +22,7 @@ type FlightOffer = {
   price: { amount: number; currency: string };
   itineraries: { segments: FlightSegment[]; duration: string }[];
   source: string;
+  cached?: boolean;
 };
 
 type SearchResponse = {
@@ -240,7 +241,7 @@ function AirportField({ label, displayValue, onTextChange, onSelect }: { label: 
 function OfferCard({ offer }: { offer: FlightOffer }) {
   return (
     <article className="offer-card">
-      <div className="offer-main">
+       <div className="offer-main">
         <div className="offer-route">
           {offer.itineraries.map((itinerary, index) => {
             const first = itinerary.segments[0];
@@ -248,7 +249,7 @@ function OfferCard({ offer }: { offer: FlightOffer }) {
             return <div className="leg" key={`${offer.id}-${index}`}><span className="leg-label">{index === 0 ? 'Outbound' : 'Return'}</span><strong>{first?.departure.iataCode} <em>→</em> {last?.arrival.iataCode}</strong><span>{first && formatTime(first.departureAt)} – {last && formatTime(last.arrivalAt)} · {formatDuration(itinerary.duration)}</span></div>;
           })}
         </div>
-        <div className="airline">{offer.itineraries[0]?.segments[0]?.marketingAirline.name ?? offer.itineraries[0]?.segments[0]?.marketingAirline.iataCode ?? 'Airline'}<small>{offer.source}</small></div>
+        <div className="airline">{offer.itineraries[0]?.segments[0]?.marketingAirline.name ?? offer.itineraries[0]?.segments[0]?.marketingAirline.iataCode ?? 'Airline'}<small>{offer.source}{offer.cached ? ' · cached' : ''}</small></div>
       </div>
       <div className="offer-price"><span>from</span><strong>{new Intl.NumberFormat('en', { style: 'currency', currency: offer.price.currency }).format(offer.price.amount)}</strong><button type="button">View fare <span>↗</span></button></div>
       <details className="offer-details">

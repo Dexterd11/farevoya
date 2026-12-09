@@ -86,6 +86,36 @@ class IgnavFlightSupplierAdapterTest {
     }
 
     @Test
+    fun `does not exceed the deadline when retry after is longer than remaining time`() {
+        val attempts = AtomicInteger(0)
+        val server = HttpServer.create(InetSocketAddress("127.0.0.1", 0), 0)
+        server.createContext("/") { exchange ->
+            attempts.incrementAndGet()
+            val bytes = "{\"error\":\"rate limited\"}".toByteArray(StandardCharsets.UTF_8)
+            exchange.responseHeaders.add("Content-Type", "application/json")
+            exchange.responseHeaders.add("Retry-After", "60")
+            exchange.sendResponseHeaders(429, bytes.size.toLong())
+            exchange.responseBody.use { it.write(bytes) }
+        }
+        server.start()
+        try {
+            assertFailsWith<org.springframework.web.client.HttpClientErrorException> {
+                IgnavFlightSupplierAdapter(
+                    "http://127.0.0.1:${server.address.port}",
+                    "test-api-key",
+                    "US",
+                    totalTimeout = java.time.Duration.ofMillis(100),
+                    maxAttempts = 3,
+                    requestsPerSecond = 0
+                ).search(request())
+            }
+            assertEquals(1, attempts.get())
+        } finally {
+            server.stop(0)
+        }
+    }
+
+    @Test
     fun `fails on provider read timeout without retry when configured`() {
         val server = HttpServer.create(InetSocketAddress("127.0.0.1", 0), 0)
         server.createContext("/") { exchange ->
