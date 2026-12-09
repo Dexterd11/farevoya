@@ -60,8 +60,14 @@ services:
     build: ./services/chat-adapter
     environment:
       SERVER_PORT: ${SERVER_PORT:?Missing SERVER_PORT}
-      KAFKA_BROKERS: ${KAFKA_BROKERS:?Missing KAFKA_BROKERS}
-    depends_on: [postgres, kafka]
+      SEARCH_SERVICE_BASE_URL: ${SEARCH_SERVICE_BASE_URL:-http://search-service:8080}
+      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
+      TELEGRAM_API_BASE_URL: ${TELEGRAM_API_BASE_URL:-https://api.telegram.org}
+      WHATSAPP_ACCESS_TOKEN: ${WHATSAPP_ACCESS_TOKEN:-}
+      WHATSAPP_PHONE_NUMBER_ID: ${WHATSAPP_PHONE_NUMBER_ID:-}
+      WHATSAPP_VERIFY_TOKEN: ${WHATSAPP_VERIFY_TOKEN:-}
+      WHATSAPP_API_BASE_URL: ${WHATSAPP_API_BASE_URL:-https://graph.facebook.com/v21.0}
+    depends_on: [search-service]
 
   conversation-service:
     build: ./services/conversation-service

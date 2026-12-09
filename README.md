@@ -63,6 +63,9 @@ make test-all
 make stop
 ```
 
+The search-service test suite includes validation corner cases, result processing, cache-hit behavior, and fixture-backed Ignav HTTP contract tests covering response mapping, retries, and timeouts.
+
+Telegram and WhatsApp messages are handled by `chat-adapter` through `/api/chat/v1/webhooks/telegram` and `/api/chat/v1/webhooks/whatsapp`. Configure the relevant channel credentials, register the provider webhook, and use `/search SFO JFK 2027-01-07`. The adapter calls the internal search service and sends a formatted result summary back to the chat.
 Open the repository root in IntelliJ IDEA and import the root `build.gradle.kts`. IDEA will load all eight Kotlin services as Gradle subprojects. Each service can still be opened and built independently through its own `gradlew` and `settings.gradle.kts`.
 
 ## Production
