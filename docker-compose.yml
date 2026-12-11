@@ -70,6 +70,8 @@ services:
     build: ./services/chat-adapter
     environment:
       SERVER_PORT: ${SERVER_PORT:?Missing SERVER_PORT}
+      REDIS_HOST: ${REDIS_HOST:-redis}
+      REDIS_PORT: ${REDIS_PORT:-6379}
       SEARCH_SERVICE_BASE_URL: ${SEARCH_SERVICE_BASE_URL:-http://search-service:8080}
       AFFILIATE_SERVICE_BASE_URL: ${AFFILIATE_SERVICE_BASE_URL:-http://affiliate-service:8080}
       AI_SERVICE_BASE_URL: ${AI_SERVICE_BASE_URL:-http://ai-service:8080}
@@ -79,7 +81,7 @@ services:
       WHATSAPP_PHONE_NUMBER_ID: ${WHATSAPP_PHONE_NUMBER_ID:-}
       WHATSAPP_VERIFY_TOKEN: ${WHATSAPP_VERIFY_TOKEN:-}
       WHATSAPP_API_BASE_URL: ${WHATSAPP_API_BASE_URL:-https://graph.facebook.com/v21.0}
-    depends_on: [search-service, affiliate-service, ai-service]
+    depends_on: [search-service, affiliate-service, ai-service, redis]
 
   affiliate-service:
     build: ./services/affiliate-service
