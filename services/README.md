@@ -21,4 +21,4 @@ make service-test SERVICE=search-service
 make service-docker SERVICE=search-service
 ```
 
-Each service owns its Gradle build, `application.yml`, Flyway migration directory, tests, Dockerfile, and image lifecycle.
+Each service owns its Gradle build, `application.yml`, tests, Dockerfile, and image lifecycle. Services that persist data add their Flyway migrations when persistence is implemented.
