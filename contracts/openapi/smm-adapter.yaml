@@ -1,0 +1,11 @@
+openapi: 3.0.3
+info:
+  title: FareVoya SMM Adapter
+  version: 0.1.0
+paths:
+  /api/v1/health:
+    get:
+      summary: Service health
+      responses:
+        '200':
+          description: Service health status

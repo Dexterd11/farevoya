@@ -1,112 +1,101 @@
 {
   "info": {
-    "name": "FareVoya Search Service",
-    "description": "Requests for locally testing the FareVoya search-service API.",
+    "name": "FareVoya API",
+    "description": "Requests for locally testing FareVoya search, AI interpretation, affiliate, and chat APIs.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
-    {
-      "key": "baseUrl",
-      "value": "http://localhost:8080"
-    },
-    {
-      "key": "origin",
-      "value": "SFO"
-    },
-    {
-      "key": "destination",
-      "value": "JFK"
-    },
-    {
-      "key": "departureDate",
-      "value": "2027-01-07"
-    },
-    {
-      "key": "returnDate",
-      "value": "2027-01-14"
-    }
+    { "key": "baseUrl", "value": "http://localhost:8080" },
+    { "key": "chatBaseUrl", "value": "http://localhost:8083" },
+    { "key": "aiBaseUrl", "value": "http://localhost:8081" },
+    { "key": "affiliateBaseUrl", "value": "http://localhost:8082" },
+    { "key": "notificationBaseUrl", "value": "http://localhost:8083" },
+    { "key": "smmBaseUrl", "value": "http://localhost:8084" },
+    { "key": "whatsappVerifyToken", "value": "" },
+    { "key": "origin", "value": "SFO" },
+    { "key": "destination", "value": "JFK" },
+    { "key": "departureDate", "value": "2027-01-07" },
+    { "key": "returnDate", "value": "2027-01-14" }
   ],
   "item": [
     {
-      "name": "Actuator Health",
-      "request": {
-        "method": "GET",
-        "header": [],
-        "url": {
-          "raw": "{{baseUrl}}/actuator/health",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "actuator",
-            "health"
-          ]
-        }
-      }
-    },
-    {
-      "name": "Search One-Way",
-      "request": {
-        "method": "POST",
-        "header": [
-          {
-            "key": "Content-Type",
-            "value": "application/json"
-          }
-        ],
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"origin\": \"{{origin}}\",\n  \"destination\": \"{{destination}}\",\n  \"departureDate\": \"{{departureDate}}\",\n  \"adults\": 1,\n  \"cabinClass\": \"ECONOMY\",\n  \"currency\": \"EUR\",\n  \"directOnly\": false\n}",
-          "options": {
-            "raw": {
-              "language": "json"
-            }
+      "name": "Search Service",
+      "item": [
+        { "name": "Actuator Health", "request": { "method": "GET", "url": "{{baseUrl}}/actuator/health" } },
+        {
+          "name": "Search One-Way",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"origin\": \"{{origin}}\",\n  \"destination\": \"{{destination}}\",\n  \"departureDate\": \"{{departureDate}}\",\n  \"adults\": 1,\n  \"cabinClass\": \"ECONOMY\",\n  \"currency\": \"EUR\",\n  \"directOnly\": false\n}", "options": { "raw": { "language": "json" } } },
+            "url": "{{baseUrl}}/api/v1/searches"
           }
         },
-        "url": {
-          "raw": "{{baseUrl}}/api/v1/searches",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "api",
-            "v1",
-            "searches"
-          ]
-        }
-      }
-    },
-    {
-      "name": "Search Round-Trip",
-      "request": {
-        "method": "POST",
-        "header": [
-          {
-            "key": "Content-Type",
-            "value": "application/json"
-          }
-        ],
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"origin\": \"{{origin}}\",\n  \"destination\": \"{{destination}}\",\n  \"departureDate\": \"{{departureDate}}\",\n  \"returnDate\": \"{{returnDate}}\",\n  \"adults\": 1,\n  \"cabinClass\": \"ECONOMY\",\n  \"currency\": \"EUR\",\n  \"directOnly\": false\n}",
-          "options": {
-            "raw": {
-              "language": "json"
-            }
+        {
+          "name": "Search Round-Trip",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"origin\": \"{{origin}}\",\n  \"destination\": \"{{destination}}\",\n  \"departureDate\": \"{{departureDate}}\",\n  \"returnDate\": \"{{returnDate}}\",\n  \"adults\": 1,\n  \"cabinClass\": \"ECONOMY\",\n  \"currency\": \"EUR\",\n  \"directOnly\": false\n}", "options": { "raw": { "language": "json" } } },
+            "url": "{{baseUrl}}/api/v1/searches"
           }
         },
-        "url": {
-          "raw": "{{baseUrl}}/api/v1/searches",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "api",
-            "v1",
-            "searches"
-          ]
+        { "name": "Search Airports", "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/airports?query=san&limit=8" } },
+        { "name": "Search Airlines", "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/airlines?query=delta&limit=8" } }
+      ]
+    },
+    {
+      "name": "AI Service",
+      "item": [
+        { "name": "Health", "request": { "method": "GET", "url": "{{aiBaseUrl}}/api/v1/health" } },
+        {
+          "name": "Interpret Flight Message",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"message\": \"From San Fran to Manila in October, back in November\",\n  \"locale\": \"en\",\n  \"timezone\": \"Europe/Amsterdam\",\n  \"referenceDate\": \"2026-12-11\"\n}", "options": { "raw": { "language": "json" } } },
+            "url": "{{aiBaseUrl}}/api/v1/interpret"
+          }
         }
-      }
+      ]
+    },
+    {
+      "name": "Affiliate Service",
+      "item": [
+        { "name": "Kiwi Link", "request": { "method": "GET", "url": "{{affiliateBaseUrl}}/api/v1/affiliate/getLink?provider=KIWI&origin={{origin}}&destination={{destination}}&departureDate={{departureDate}}&returnDate={{returnDate}}&adults=1&currency=EUR&cabinClass=ECONOMY&trackingId=postman" } },
+        { "name": "Aviasales Link", "request": { "method": "GET", "url": "{{affiliateBaseUrl}}/api/v1/affiliate/getLink?provider=AVIASALES&origin={{origin}}&destination={{destination}}&departureDate={{departureDate}}&returnDate={{returnDate}}&adults=1&currency=EUR&cabinClass=ECONOMY&trackingId=postman" } }
+      ]
+    },
+    {
+      "name": "Chat Adapter",
+      "item": [
+        {
+          "name": "Telegram Webhook",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"message\": {\n    \"chat\": { \"id\": 123456789 },\n    \"text\": \"/search SFO JFK 2027-01-07\"\n  }\n}", "options": { "raw": { "language": "json" } } },
+            "url": "{{chatBaseUrl}}/api/v1/webhooks/telegram"
+          }
+        },
+        { "name": "WhatsApp Verify Webhook", "request": { "method": "GET", "url": "{{chatBaseUrl}}/api/v1/webhooks/whatsapp?hub.mode=subscribe&hub.verify_token={{whatsappVerifyToken}}&hub.challenge=postman-challenge" } },
+        {
+          "name": "WhatsApp Webhook",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"entry\": [{\n    \"changes\": [{\n      \"value\": {\n        \"messages\": [{\n          \"from\": \"15551234567\",\n          \"type\": \"text\",\n          \"text\": { \"body\": \"/search SFO JFK 2027-01-07\" }\n        }]\n      }\n    }]\n  }]\n}", "options": { "raw": { "language": "json" } } },
+            "url": "{{chatBaseUrl}}/api/v1/webhooks/whatsapp"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Other Services",
+      "item": [
+        { "name": "Notification Health", "request": { "method": "GET", "url": "{{notificationBaseUrl}}/api/v1/health" } },
+        { "name": "SMM Health", "request": { "method": "GET", "url": "{{smmBaseUrl}}/api/v1/health" } }
+      ]
     }
   ]
 }

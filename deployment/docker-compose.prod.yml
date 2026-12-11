@@ -52,10 +52,21 @@ services:
     environment:
       AFFILIATE_PARTNER_ID: ${AFFILIATE_PARTNER_ID:-770480}
 
+  ai-service:
+    image: ${AI_SERVICE_IMAGE:-ghcr.io/dexterd11/farevoya-ai-service:latest}
+    restart: unless-stopped
+    environment:
+      OPENAI_API_KEY: ${OPENAI_API_KEY}
+      OPENAI_BASE_URL: ${OPENAI_BASE_URL:-https://api.openai.com/v1}
+      OPENAI_MODEL: ${OPENAI_MODEL:-gpt-4o-mini}
+
   chat-adapter:
     image: ${CHAT_ADAPTER_IMAGE:-ghcr.io/dexterd11/farevoya-chat-adapter:latest}
     restart: unless-stopped
-    depends_on: [postgres, kafka]
+    environment:
+      AFFILIATE_SERVICE_BASE_URL: ${AFFILIATE_SERVICE_BASE_URL:-http://affiliate-service:8080}
+      AI_SERVICE_BASE_URL: ${AI_SERVICE_BASE_URL:-http://ai-service:8080}
+    depends_on: [postgres, kafka, affiliate-service, ai-service]
 
   smm-adapter:
     image: ${SMM_ADAPTER_IMAGE:-ghcr.io/dexterd11/farevoya-smm-adapter:latest}

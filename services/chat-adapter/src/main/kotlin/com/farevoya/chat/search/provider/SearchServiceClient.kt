@@ -9,13 +9,17 @@ import org.springframework.web.client.RestClientException
 
 class SearchServiceUnavailableException(cause: Throwable) : RuntimeException("Search service is unavailable", cause)
 
+fun interface FlightSearchClient {
+    fun search(request: FlightSearchRequest): FlightSearchResponse
+}
+
 @Component
 class SearchServiceClient(
     @Value("\${search-service.base-url:http://search-service:8080}") baseUrl: String
-) {
+) : FlightSearchClient {
     private val client = RestClient.builder().baseUrl(baseUrl).build()
 
-    fun search(request: FlightSearchRequest): FlightSearchResponse = try {
+    override fun search(request: FlightSearchRequest): FlightSearchResponse = try {
         client.post()
             .uri("/api/v1/searches")
             .body(request)
