@@ -2,7 +2,7 @@ package com.farevoya.search.cache
 
 import com.fasterxml.jackson.databind.ObjectMapper
 import com.farevoya.search.dto.FlightSearchRequest
-import com.farevoya.search.service.ProcessedFlightResults
+import com.farevoya.search.service.RankedFlightResults
 import java.nio.charset.StandardCharsets
 import java.security.MessageDigest
 import java.time.Duration
@@ -19,11 +19,11 @@ class SearchResultCache(
 ) {
     private val logger = LoggerFactory.getLogger(javaClass)
 
-    fun get(request: FlightSearchRequest): ProcessedFlightResults? = runCatching {
-        redis.opsForValue().get(key(request))?.let { objectMapper.readValue(it, ProcessedFlightResults::class.java) }
+    fun get(request: FlightSearchRequest): RankedFlightResults? = runCatching {
+        redis.opsForValue().get(key(request))?.let { objectMapper.readValue(it, RankedFlightResults::class.java) }
     }.onFailure { logger.warn("Search cache read failed", it) }.getOrNull()
 
-    fun put(request: FlightSearchRequest, results: ProcessedFlightResults) {
+    fun put(request: FlightSearchRequest, results: RankedFlightResults) {
         runCatching {
             redis.opsForValue().set(key(request), objectMapper.writeValueAsString(results), ttl)
         }.onFailure { logger.warn("Search cache write failed", it) }
@@ -40,8 +40,6 @@ class SearchResultCache(
             request.currency,
             request.directOnly,
             request.maxStops,
-            request.page,
-            request.pageSize
         ).joinToString("|")
         val digest = MessageDigest.getInstance("SHA-256")
             .digest(canonical.toByteArray(StandardCharsets.UTF_8))
