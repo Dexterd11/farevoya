@@ -94,7 +94,20 @@
       "name": "Other Services",
       "item": [
         { "name": "Notification Health", "request": { "method": "GET", "url": "{{notificationBaseUrl}}/api/v1/health" } },
-        { "name": "SMM Health", "request": { "method": "GET", "url": "{{smmBaseUrl}}/api/v1/health" } }
+        { "name": "SMM Health", "request": { "method": "GET", "url": "{{smmBaseUrl}}/api/v1/health" } },
+        {
+          "name": "SMM Publish",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"idempotencyKey\": \"postman-deal-001\",\n  \"platforms\": [\"X\", \"THREADS\", \"INSTAGRAM\"],\n  \"text\": \"New flight deal from SFO to MNL.\",\n  \"mediaUrl\": \"https://example.com/deal-image.jpg\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{smmBaseUrl}}/api/v1/publish"
+          }
+        }
       ]
     }
   ]

@@ -9,3 +9,56 @@ paths:
       responses:
         '200':
           description: Service health status
+  /api/v1/publish:
+    post:
+      summary: Publish approved content to social platforms
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PublishRequest'
+      responses:
+        '200':
+          description: Publication status by platform
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PublishResponse'
+        '400':
+          description: Invalid publication request
+components:
+  schemas:
+    SocialPlatform:
+      type: string
+      enum: [X, THREADS, INSTAGRAM]
+    PublicationStatus:
+      type: string
+      enum: [PENDING, PUBLISHED, FAILED]
+    PublishRequest:
+      type: object
+      required: [idempotencyKey, platforms, text]
+      properties:
+        idempotencyKey: { type: string, maxLength: 200, example: deal-2027-001 }
+        platforms:
+          type: array
+          minItems: 1
+          items: { $ref: '#/components/schemas/SocialPlatform' }
+        text: { type: string, example: New flight deal from SFO to MNL. }
+        mediaUrl: { type: string, format: uri, nullable: true }
+    PlatformPublication:
+      type: object
+      required: [platform, status]
+      properties:
+        platform: { $ref: '#/components/schemas/SocialPlatform' }
+        status: { $ref: '#/components/schemas/PublicationStatus' }
+        externalId: { type: string, nullable: true }
+        error: { type: string, nullable: true }
+    PublishResponse:
+      type: object
+      required: [idempotencyKey, publications]
+      properties:
+        idempotencyKey: { type: string }
+        publications:
+          type: array
+          items: { $ref: '#/components/schemas/PlatformPublication' }

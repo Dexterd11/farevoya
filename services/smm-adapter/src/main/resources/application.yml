@@ -7,3 +7,18 @@ spring:
   kafka.bootstrap-servers: ${KAFKA_BROKERS}
 server.port: ${SERVER_PORT}
 management.endpoints.web.exposure.include: health,info,prometheus
+smm:
+  x:
+    enabled: ${SMM_X_ENABLED:false}
+    base-url: ${SMM_X_BASE_URL:https://api.x.com}
+    access-token: ${SMM_X_ACCESS_TOKEN:}
+  threads:
+    enabled: ${SMM_THREADS_ENABLED:false}
+    base-url: ${SMM_THREADS_BASE_URL:https://graph.threads.net}
+    access-token: ${SMM_THREADS_ACCESS_TOKEN:}
+    user-id: ${SMM_THREADS_USER_ID:}
+  instagram:
+    enabled: ${SMM_INSTAGRAM_ENABLED:false}
+    base-url: ${SMM_INSTAGRAM_BASE_URL:https://graph.facebook.com/v21.0}
+    access-token: ${SMM_INSTAGRAM_ACCESS_TOKEN:}
+    user-id: ${SMM_INSTAGRAM_USER_ID:}

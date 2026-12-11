@@ -98,6 +98,17 @@ services:
       POSTGRES_USER: ${POSTGRES_USER:?Missing POSTGRES_USER}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Missing POSTGRES_PASSWORD}
       KAFKA_BROKERS: ${KAFKA_BROKERS:?Missing KAFKA_BROKERS}
+      SMM_X_ENABLED: ${SMM_X_ENABLED:-false}
+      SMM_X_BASE_URL: ${SMM_X_BASE_URL:-https://api.x.com}
+      SMM_X_ACCESS_TOKEN: ${SMM_X_ACCESS_TOKEN:-}
+      SMM_THREADS_ENABLED: ${SMM_THREADS_ENABLED:-false}
+      SMM_THREADS_BASE_URL: ${SMM_THREADS_BASE_URL:-https://graph.threads.net}
+      SMM_THREADS_ACCESS_TOKEN: ${SMM_THREADS_ACCESS_TOKEN:-}
+      SMM_THREADS_USER_ID: ${SMM_THREADS_USER_ID:-}
+      SMM_INSTAGRAM_ENABLED: ${SMM_INSTAGRAM_ENABLED:-false}
+      SMM_INSTAGRAM_BASE_URL: ${SMM_INSTAGRAM_BASE_URL:-https://graph.facebook.com/v21.0}
+      SMM_INSTAGRAM_ACCESS_TOKEN: ${SMM_INSTAGRAM_ACCESS_TOKEN:-}
+      SMM_INSTAGRAM_USER_ID: ${SMM_INSTAGRAM_USER_ID:-}
     depends_on: [postgres, kafka]
 
   notification-service:
@@ -123,7 +134,7 @@ services:
       - "${NGINX_PORT:?Missing NGINX_PORT}:80"
     volumes:
       - ./infrastructure/nginx/nginx.conf:/etc/nginx/nginx.conf:ro
-    depends_on: [web-app, search-service]
+    depends_on: [web-app, search-service, smm-adapter]
 
   prometheus:
     image: prom/prometheus:v2.55.1
