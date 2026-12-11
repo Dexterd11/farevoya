@@ -119,7 +119,7 @@ Set production secrets in `deployment/.env` and run:
 deployment/scripts/deploy.sh
 ```
 
-Backups and restores are available through `deployment/scripts/backup.sh` and `deployment/scripts/restore.sh`. Terraform modules for Hetzner are kept under `infrastructure/terraform`.
+Backups and restores are available through `deployment/scripts/backup.sh` and `deployment/scripts/restore.sh`.
 
 ## Technology
 
