@@ -1,0 +1,56 @@
+openapi: 3.0.3
+info:
+  title: Farevoya AI Service
+  version: 0.1.0
+paths:
+  /api/v1/health:
+    get:
+      summary: Service health
+      responses:
+        '200':
+          description: Service health status
+  /api/v1/interpret:
+    post:
+      summary: Extract facts from a natural-language flight message
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InterpretationRequest'
+      responses:
+        '200':
+          description: Facts extracted from the latest message. Missing fields are calculated by the session engine.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExtractedFacts'
+        '503':
+          description: AI provider unavailable
+components:
+  schemas:
+    InterpretationRequest:
+      type: object
+      required: [message, locale, timezone, referenceDate]
+      properties:
+        message: { type: string, example: From San Fran to Manila in October, back in November }
+        locale: { type: string, example: en }
+        timezone: { type: string, example: Europe/Amsterdam }
+        referenceDate: { type: string, format: date, example: '2026-12-11' }
+    ExtractedFacts:
+      type: object
+      properties:
+        origin: { $ref: '#/components/schemas/LocationDraft', nullable: true }
+        destination: { $ref: '#/components/schemas/LocationDraft', nullable: true }
+        departureDate: { type: string, format: date, nullable: true }
+        returnDate: { type: string, format: date, nullable: true }
+        departureMonth: { type: string, pattern: '^\\d{4}-\\d{2}$', nullable: true }
+        returnMonth: { type: string, pattern: '^\\d{4}-\\d{2}$', nullable: true }
+        adults: { type: integer, minimum: 1, maximum: 9, nullable: true }
+        cabinClass: { type: string, enum: [ECONOMY, PREMIUM_ECONOMY, BUSINESS, FIRST], nullable: true }
+        preferredAirline: { type: string, nullable: true }
+    LocationDraft:
+      type: object
+      properties:
+        text: { type: string, nullable: true }
+        iataCode: { type: string, nullable: true }

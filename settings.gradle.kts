@@ -3,6 +3,7 @@ rootProject.name = "farevoya-platform"
 include(
     ":services:search-service",
     ":services:chat-adapter",
+    ":services:ai-service",
     ":services:affiliate-service",
     ":services:smm-adapter",
     ":services:notification-service"

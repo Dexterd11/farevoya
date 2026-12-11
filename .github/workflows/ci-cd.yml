@@ -67,6 +67,7 @@ jobs:
         service:
           - search-service
           - chat-adapter
+          - ai-service
           - affiliate-service
           - smm-adapter
           - notification-service

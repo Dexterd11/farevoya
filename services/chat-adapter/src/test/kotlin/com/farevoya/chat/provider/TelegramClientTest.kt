@@ -33,4 +33,29 @@ class TelegramClientTest {
             server.stop(0)
         }
     }
+
+    @Test
+    fun `adds affiliate buttons to Telegram message`() {
+        val body = AtomicReference("")
+        val server = HttpServer.create(InetSocketAddress("127.0.0.1", 0), 0)
+        server.createContext("/") { exchange ->
+            body.set(exchange.requestBody.readBytes().toString(StandardCharsets.UTF_8))
+            val response = "{\"ok\":true}".toByteArray(StandardCharsets.UTF_8)
+            exchange.sendResponseHeaders(200, response.size.toLong())
+            exchange.responseBody.use { it.write(response) }
+        }
+        server.start()
+        try {
+            TelegramClient("test-token", "http://127.0.0.1:${server.address.port}").sendMessage(
+                42,
+                "results",
+                listOf(TelegramButton("View current prices on Kiwi", "https://kiwi.example"))
+            )
+
+            assertContains(body.get(), "View current prices on Kiwi")
+            assertContains(body.get(), "https://kiwi.example")
+        } finally {
+            server.stop(0)
+        }
+    }
 }

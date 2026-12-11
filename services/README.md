@@ -6,6 +6,7 @@ Every directory here is an independently buildable, testable, containerized Kotl
 | --- | --- | --- |
 | `search-service` | Flight aggregation and supplier integrations | PostgreSQL, Redis |
 | `chat-adapter` | Telegram, WhatsApp, and other messengers | PostgreSQL if needed |
+| `ai-service` | Structured natural-language flight interpretation | None |
 | `affiliate-service` | Provider-specific booking affiliate links | None |
 | `smm-adapter` | Instagram, Threads, and X publishing | PostgreSQL |
 | `notification-service` | Notification routing and delivery tracking | PostgreSQL |
