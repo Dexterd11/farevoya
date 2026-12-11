@@ -66,7 +66,9 @@ services:
     environment:
       AFFILIATE_SERVICE_BASE_URL: ${AFFILIATE_SERVICE_BASE_URL:-http://affiliate-service:8080}
       AI_SERVICE_BASE_URL: ${AI_SERVICE_BASE_URL:-http://ai-service:8080}
-    depends_on: [postgres, kafka, affiliate-service, ai-service]
+      REDIS_HOST: ${REDIS_HOST:-redis}
+      REDIS_PORT: ${REDIS_PORT:-6379}
+    depends_on: [postgres, kafka, affiliate-service, ai-service, redis]
 
   smm-adapter:
     image: ${SMM_ADAPTER_IMAGE:-ghcr.io/dexterd11/farevoya-smm-adapter:latest}

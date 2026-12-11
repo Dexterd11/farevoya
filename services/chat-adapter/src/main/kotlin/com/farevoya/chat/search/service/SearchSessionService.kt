@@ -5,13 +5,13 @@ import com.farevoya.chat.provider.AffiliateLinkClient
 import com.farevoya.chat.provider.AiServiceUnavailableException
 import com.farevoya.chat.provider.MessageInterpretationClient
 import com.farevoya.chat.search.dto.FlightSearchRequest
+import com.farevoya.chat.search.provider.AirportValidationClient
+import com.farevoya.chat.search.provider.AirportValidationUnavailableException
 import com.farevoya.chat.search.provider.FlightSearchClient
 import com.farevoya.chat.search.provider.SearchServiceUnavailableException
 import java.time.Clock
 import java.time.Duration
 import java.time.LocalDate
-import java.time.ZoneOffset
-import java.util.concurrent.ConcurrentHashMap
 import org.springframework.stereotype.Service
 
 data class SearchInteraction(
@@ -25,9 +25,10 @@ class SearchSessionService(
     private val ai: MessageInterpretationClient,
     private val searchService: FlightSearchClient,
     private val formatter: SearchResponseFormatter,
-    private val affiliateLinks: AffiliateLinkClient
+    private val affiliateLinks: AffiliateLinkClient,
+    private val sessions: SearchSessionStore,
+    private val airportValidation: AirportValidationClient
 ) {
-    private val sessions = ConcurrentHashMap<String, SessionEntry>()
     private val clock: Clock = Clock.systemUTC()
 
     fun handle(sessionKey: String, text: String): SearchInteraction {
@@ -43,25 +44,35 @@ class SearchSessionService(
         val session = currentSession(sessionKey).merge(facts)
         val validation = validate(session)
         if (validation is Validation.Missing) {
-            sessions[sessionKey] = SessionEntry(session, now())
+            sessions.save(sessionKey, session, SESSION_TTL)
             return SearchInteraction(missingQuestion(session, validation.fields))
         }
         if (validation is Validation.Invalid) return SearchInteraction(validation.message)
 
-        return execute(sessionKey, (validation as Validation.Ready).request)
+        val request = (validation as Validation.Ready).request
+        return executeAfterAirportValidation(sessionKey, request)
     }
 
     private fun handleDeterministic(parsed: ParsedMessage): SearchInteraction = when (parsed) {
         ParsedMessage.Help -> SearchInteraction(formatter.help())
         is ParsedMessage.Invalid -> SearchInteraction(parsed.message)
-        is ParsedMessage.Search -> execute(null, parsed.request)
+        is ParsedMessage.Search -> executeAfterAirportValidation(null, parsed.request)
+    }
+
+    private fun executeAfterAirportValidation(sessionKey: String?, request: FlightSearchRequest): SearchInteraction = try {
+        validateAirports(request)
+        execute(sessionKey, request)
+    } catch (exception: InvalidAirportException) {
+        SearchInteraction(exception.message ?: "The airport code is not available.")
+    } catch (_: AirportValidationUnavailableException) {
+        SearchInteraction("Airport validation is temporarily unavailable. Please try again shortly.")
     }
 
     private fun execute(sessionKey: String?, request: FlightSearchRequest): SearchInteraction {
         return try {
             val result = searchService.search(request)
             val links = if (result.offers.isEmpty()) emptyList() else affiliateLinks.links(request)
-            sessionKey?.let(sessions::remove)
+            sessionKey?.let(sessions::delete)
             SearchInteraction(formatter.format(request, result), links)
         } catch (_: SearchServiceUnavailableException) {
             SearchInteraction("Flight search is temporarily unavailable. Please try again shortly.")
@@ -69,12 +80,13 @@ class SearchSessionService(
     }
 
     private fun currentSession(key: String): SearchSession {
-        val entry = sessions[key] ?: return SearchSession()
-        return if (now().minus(SESSION_TTL).isAfter(entry.updatedAt) || now().isBefore(entry.updatedAt)) {
-            sessions.remove(key)
-            SearchSession()
-        } else {
-            entry.session
+        return sessions.get(key) ?: SearchSession()
+    }
+
+    private fun validateAirports(request: FlightSearchRequest) {
+        val invalid = listOf(request.origin, request.destination).filterNot(airportValidation::exists)
+        if (invalid.isNotEmpty()) {
+            throw InvalidAirportException(invalid)
         }
     }
 
@@ -113,7 +125,6 @@ class SearchSessionService(
     }
 
     private fun isIata(value: String?): Boolean = value != null && value.matches(IATA_PATTERN)
-    private fun now() = clock.instant().atOffset(ZoneOffset.UTC).toInstant()
 
     private sealed interface Validation {
         data class Missing(val fields: Set<String>) : Validation
@@ -121,7 +132,9 @@ class SearchSessionService(
         data class Ready(val request: FlightSearchRequest) : Validation
     }
 
-    private data class SessionEntry(val session: SearchSession, val updatedAt: java.time.Instant)
+    private class InvalidAirportException(codes: List<String>) : RuntimeException(
+        "Airport code is not available: ${codes.joinToString()}"
+    )
 
     private companion object {
         val SESSION_TTL: Duration = Duration.ofMinutes(30)
