@@ -28,12 +28,14 @@ curl -X POST "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/setWebhook" \
 /search SFO JFK 2027-01-07 2027-01-14
 ```
 
-Plain text with the same four or five tokens is also accepted. The adapter parses the message, calls `search-service`, formats the first five offers, and sends the response through the configured channel client.
+Natural-language messages are extracted into facts by `ai-service`. The adapter stores incomplete sessions in Redis with a short TTL, validates airport existence through `search-service`, then formats deterministic results and sends the response through the configured channel client.
 
 Required configuration:
 
 - `TELEGRAM_BOT_TOKEN`
 - `SEARCH_SERVICE_BASE_URL`
+- `REDIS_HOST`
+- `REDIS_PORT`
 
 ## WhatsApp Cloud API
 
