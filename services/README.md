@@ -6,6 +6,7 @@ Every directory here is an independently buildable, testable, containerized Kotl
 | --- | --- | --- |
 | `search-service` | Flight aggregation and supplier integrations | PostgreSQL, Redis |
 | `chat-adapter` | Telegram, WhatsApp, and other messengers | PostgreSQL if needed |
+| `ai-service` | Structured natural-language flight interpretation | None |
 | `affiliate-service` | Provider-specific booking affiliate links | None |
 | `smm-adapter` | Instagram, Threads, and X publishing | PostgreSQL |
 | `notification-service` | Notification routing and delivery tracking | PostgreSQL |
@@ -20,4 +21,4 @@ make service-test SERVICE=search-service
 make service-docker SERVICE=search-service
 ```
 
-Each service owns its Gradle build, `application.yml`, Flyway migration directory, tests, Dockerfile, and image lifecycle.
+Each service owns its Gradle build, `application.yml`, tests, Dockerfile, and image lifecycle. Services that persist data add their Flyway migrations when persistence is implemented.

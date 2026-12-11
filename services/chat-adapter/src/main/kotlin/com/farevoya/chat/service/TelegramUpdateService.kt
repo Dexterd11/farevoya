@@ -2,32 +2,20 @@ package com.farevoya.chat.service
 
 import com.farevoya.chat.dto.TelegramUpdate
 import com.farevoya.chat.provider.TelegramClient
-import com.farevoya.chat.search.provider.SearchServiceClient
-import com.farevoya.chat.search.provider.SearchServiceUnavailableException
-import com.farevoya.chat.search.service.ParsedMessage
-import com.farevoya.chat.search.service.SearchMessageParser
-import com.farevoya.chat.search.service.SearchResponseFormatter
+import com.farevoya.chat.provider.TelegramButton
+import com.farevoya.chat.search.service.SearchSessionService
 import org.springframework.stereotype.Service
 
 @Service
 class TelegramUpdateService(
-    private val parser: SearchMessageParser,
-    private val searchService: SearchServiceClient,
-    private val formatter: SearchResponseFormatter,
-    private val telegram: TelegramClient
+    private val telegram: TelegramClient,
+    private val searchSession: SearchSessionService
 ) {
     fun handle(update: TelegramUpdate) {
         val message = update.message ?: return
         val text = message.text ?: return
-        val response = when (val parsed = parser.parse(text)) {
-            ParsedMessage.Help -> formatter.help()
-            is ParsedMessage.Invalid -> parsed.message
-            is ParsedMessage.Search -> try {
-                formatter.format(searchService.search(parsed.request))
-            } catch (_: SearchServiceUnavailableException) {
-                "Flight search is temporarily unavailable. Please try again shortly."
-            }
-        }
-        telegram.sendMessage(message.chat.id, response)
+        val interaction = searchSession.handle("telegram:${message.chat.id}", text)
+        val buttons = interaction.affiliateLinks.map { TelegramButton(it.label, it.url) }
+        telegram.sendMessage(message.chat.id, interaction.message, buttons)
     }
 }

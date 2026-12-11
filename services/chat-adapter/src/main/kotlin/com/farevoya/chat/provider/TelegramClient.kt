@@ -12,12 +12,12 @@ class TelegramClient(
 ) {
     private val client = RestClient.builder().baseUrl(apiBaseUrl).build()
 
-    fun sendMessage(chatId: Long, text: String) {
+    fun sendMessage(chatId: Long, text: String, buttons: List<TelegramButton> = emptyList()) {
         require(botToken.isNotBlank()) { "TELEGRAM_BOT_TOKEN is required to send Telegram messages" }
         client.post()
             .uri("/bot$botToken/sendMessage")
             .contentType(MediaType.APPLICATION_JSON)
-            .body(TelegramSendMessage(chatId, text))
+            .body(TelegramSendMessage(chatId, text, buttons.takeIf { it.isNotEmpty() }?.let { TelegramInlineKeyboardMarkup(listOf(it)) }))
             .retrieve()
             .toBodilessEntity()
     }
@@ -25,5 +25,15 @@ class TelegramClient(
 
 private data class TelegramSendMessage(
     val chat_id: Long,
-    val text: String
+    val text: String,
+    val reply_markup: TelegramInlineKeyboardMarkup? = null
+)
+
+data class TelegramButton(
+    val text: String,
+    val url: String
+)
+
+private data class TelegramInlineKeyboardMarkup(
+    val inline_keyboard: List<List<TelegramButton>>
 )

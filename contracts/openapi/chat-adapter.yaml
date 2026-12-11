@@ -1,0 +1,87 @@
+openapi: 3.0.3
+info:
+  title: FareVoya Chat Adapter
+  version: 0.1.0
+paths:
+  /api/v1/webhooks/telegram:
+    post:
+      summary: Receive a Telegram update
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TelegramUpdate'
+      responses:
+        '200':
+          description: Update accepted
+  /api/v1/webhooks/whatsapp:
+    get:
+      summary: Verify the WhatsApp webhook
+      parameters:
+        - { name: hub.mode, in: query, required: false, schema: { type: string } }
+        - { name: hub.verify_token, in: query, required: false, schema: { type: string } }
+        - { name: hub.challenge, in: query, required: false, schema: { type: string } }
+      responses:
+        '200':
+          description: Verification challenge
+          content:
+            text/plain:
+              schema: { type: string }
+        '403':
+          description: Verification failed
+    post:
+      summary: Receive a WhatsApp webhook
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/WhatsAppWebhookPayload'
+      responses:
+        '200':
+          description: Update accepted
+components:
+  schemas:
+    TelegramUpdate:
+      type: object
+      properties:
+        message:
+          type: object
+          nullable: true
+          properties:
+            chat:
+              type: object
+              required: [id]
+              properties:
+                id: { type: integer, format: int64 }
+            text: { type: string, nullable: true }
+    WhatsAppWebhookPayload:
+      type: object
+      properties:
+        entry:
+          type: array
+          items:
+            type: object
+            properties:
+              changes:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    value:
+                      type: object
+                      nullable: true
+                      properties:
+                        messages:
+                          type: array
+                          items:
+                            type: object
+                            properties:
+                              from: { type: string, nullable: true }
+                              type: { type: string, nullable: true }
+                              text:
+                                type: object
+                                nullable: true
+                                properties:
+                                  body: { type: string, nullable: true }

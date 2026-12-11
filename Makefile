@@ -3,7 +3,7 @@ DEV_COMPOSE = docker compose --env-file $(ENV_FILE)
 PROD_COMPOSE = docker compose --env-file deployment/.env -f deployment/docker-compose.prod.yml
 SERVICE ?= search-service
 DB ?= search_db
-SERVICES = search-service chat-adapter affiliate-service smm-adapter notification-service
+SERVICES = search-service chat-adapter ai-service affiliate-service smm-adapter notification-service
 
 .PHONY: check-env connect-db start start-service start-search restart stop logs logs-service logs-search migrations clean service-build service-test service-docker build-all test-all docker-all frontend-build
 
@@ -20,7 +20,7 @@ start-service: check-env
 	$(DEV_COMPOSE) up --build -d $(SERVICE)
 
 start-search: check-env
-	$(DEV_COMPOSE) up --build -d search-service chat-adapter affiliate-service web-app nginx
+	$(DEV_COMPOSE) up --build -d search-service chat-adapter ai-service affiliate-service web-app nginx
 
 restart: check-env
 	$(DEV_COMPOSE) down
