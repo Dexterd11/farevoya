@@ -27,6 +27,7 @@ data class FlightOffer(
     val price: Money,
     val itineraries: List<Itinerary> = emptyList(),
     val source: String = "",
+    val provider: String = source,
     val cached: Boolean = false
 )
 

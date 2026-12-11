@@ -24,7 +24,7 @@ class SearchResponseFormatter {
         val route = if (first != null && last != null) "${first.departure.iataCode} -> ${last.arrival.iataCode}" else "Route unavailable"
         val airline = first?.marketingAirline?.name ?: first?.marketingAirline?.iataCode ?: "Airline unavailable"
         val cached = if (offer.cached) "; cached" else ""
-        return "$index. $route; ${offer.price.amount.stripTrailingZeros().toPlainString()} ${offer.price.currency}; $airline; ${formatDuration(itinerary?.duration)}$cached"
+        return "$index. $route; ${offer.price.amount.stripTrailingZeros().toPlainString()} ${offer.price.currency}; $airline; ${formatDuration(itinerary?.duration)}; provider ${offer.provider}$cached"
     }
 
     private fun formatDuration(value: String?): String {

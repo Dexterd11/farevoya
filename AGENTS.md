@@ -28,10 +28,6 @@ Act as a senior Kotlin backend engineer and technical mentor. Prefer simple, pro
 |---|---|
 | `search-service` | Flight search, supplier integration, aggregation and ranking |
 | `chat-adapter` | Telegram, WhatsApp and future messaging integrations |
-| `conversation-service` | Natural-language interpretation and conversation context |
-| `user-service` | Accounts, preferences and linked channels |
-| `monitoring-service` | Saved searches, scheduled price checks and alerts |
-| `deals-service` | Discover and verify public flight deals |
 | `smm-adapter` | Publish content to X, Threads and Instagram |
 | `notification-service` | Notification routing, delivery tracking and retries |
 | `web-frontend` | Customer-facing web application |

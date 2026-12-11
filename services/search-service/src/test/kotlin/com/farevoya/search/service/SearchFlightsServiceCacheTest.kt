@@ -35,6 +35,7 @@ class SearchFlightsServiceCacheTest {
 
         assertEquals(0, response.totalOffers)
         assertEquals(0, response.totalPages)
+        assertEquals(true, response.cached)
         Mockito.verifyNoInteractions(supplier, airportSearch, processor)
         Mockito.verify(cache).get(request)
         Mockito.verifyNoMoreInteractions(cache)

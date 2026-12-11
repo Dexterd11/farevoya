@@ -21,6 +21,10 @@ paths:
       responses:
         '200':
           description: Aggregated flight results
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SearchResponse'
 components:
   schemas:
     SearchRequest:
@@ -30,3 +34,17 @@ components:
         origin: { type: string, example: BER }
         destination: { type: string, example: LIS }
         departureDate: { type: string, format: date }
+    SearchResponse:
+      type: object
+      required: [offers, cached]
+      properties:
+        offers:
+          type: array
+          items:
+            $ref: '#/components/schemas/FlightOffer'
+        cached: { type: boolean, description: Whether the results were served from the search cache. }
+    FlightOffer:
+      type: object
+      required: [cached]
+      properties:
+        cached: { type: boolean, description: Whether this offer was served from the search cache. }

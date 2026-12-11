@@ -18,18 +18,21 @@ class SearchFlightsService(
 ) : SearchFlightsUseCase {
     override fun search(request: FlightSearchRequest): FlightSearchResponse {
         val validatedRequest = requestValidator.validate(request)
-        val processed = resultCache.get(validatedRequest)
+        val cachedResults = resultCache.get(validatedRequest)
+        val isCached = cachedResults != null
+        val processed = cachedResults
             ?: resultProcessor.process(airportSearch.enrich(supplier.search(validatedRequest)), validatedRequest)
                 .also { resultCache.put(validatedRequest, it) }
         return FlightSearchResponse(
             searchId = UUID.randomUUID().toString(),
-            offers = processed.offers,
+            offers = processed.offers.map { it.copy(cached = isCached) },
             searchedAt = OffsetDateTime.now(),
             totalOffers = processed.totalOffers,
             page = processed.page,
             pageSize = processed.pageSize,
             totalPages = processed.totalPages,
-            aggregations = processed.aggregations
+            aggregations = processed.aggregations,
+            cached = isCached
         )
     }
 }

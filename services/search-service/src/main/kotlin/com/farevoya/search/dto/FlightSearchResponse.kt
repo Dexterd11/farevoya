@@ -12,7 +12,8 @@ data class FlightSearchResponse(
     val page: Int = 1,
     val pageSize: Int = offers.size,
     val totalPages: Int = if (pageSize == 0) 0 else (totalOffers + pageSize - 1) / pageSize,
-    val aggregations: SearchAggregations = SearchAggregations()
+    val aggregations: SearchAggregations = SearchAggregations(),
+    val cached: Boolean = false
 )
 
 data class SearchAggregations(

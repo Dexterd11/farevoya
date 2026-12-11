@@ -22,7 +22,10 @@ type FlightOffer = {
   price: { amount: number; currency: string };
   itineraries: { segments: FlightSegment[]; duration: string }[];
   source: string;
+  provider?: string;
 };
+
+type AffiliateProvider = 'KIWI' | 'AVIASALES';
 
 type SearchResponse = {
   offers: FlightOffer[];
@@ -167,7 +170,7 @@ export default function HomePage() {
 
       {error && <div className="message error">{error}</div>}
       {searched && !error && offers.length === 0 && <div className="message empty"><strong>No offers found.</strong><span>Try different dates or remove the nonstop filter.</span></div>}
-      {offers.length > 0 && <section className="results"><div className="results-heading"><div><p className="eyebrow">Search results</p><h2>{offers.length} options found</h2></div><span className="results-note">Sorted by price</span></div><div className="offer-list">{offers.map((offer) => <OfferCard key={offer.id} offer={offer} />)}</div></section>}
+      {offers.length > 0 && <section className="results"><div className="results-heading"><div><p className="eyebrow">Search results</p><h2>{offers.length} options found</h2></div><span className="results-note">Sorted by price</span></div><div className="offer-list">{offers.map((offer) => <OfferCard key={offer.id} offer={offer} search={search} tripType={tripType} />)}</div></section>}
 
       <footer><span>Farevoya</span><span>Live prices. Clear choices.</span></footer>
     </main>
@@ -237,7 +240,7 @@ function AirportField({ label, displayValue, onTextChange, onSelect }: { label: 
   );
 }
 
-function OfferCard({ offer }: { offer: FlightOffer }) {
+function OfferCard({ offer, search, tripType }: { offer: FlightOffer; search: typeof defaultSearch; tripType: TripType }) {
   return (
     <article className="offer-card">
       <div className="offer-main">
@@ -248,9 +251,9 @@ function OfferCard({ offer }: { offer: FlightOffer }) {
             return <div className="leg" key={`${offer.id}-${index}`}><span className="leg-label">{index === 0 ? 'Outbound' : 'Return'}</span><strong>{first?.departure.iataCode} <em>→</em> {last?.arrival.iataCode}</strong><span>{first && formatTime(first.departureAt)} – {last && formatTime(last.arrivalAt)} · {formatDuration(itinerary.duration)}</span></div>;
           })}
         </div>
-        <div className="airline">{offer.itineraries[0]?.segments[0]?.marketingAirline.name ?? offer.itineraries[0]?.segments[0]?.marketingAirline.iataCode ?? 'Airline'}<small>{offer.source}</small></div>
+        <div className="airline">{offer.itineraries[0]?.segments[0]?.marketingAirline.name ?? offer.itineraries[0]?.segments[0]?.marketingAirline.iataCode ?? 'Airline'}<small>Provider: {offer.provider ?? offer.source}</small></div>
       </div>
-      <div className="offer-price"><span>from</span><strong>{new Intl.NumberFormat('en', { style: 'currency', currency: offer.price.currency }).format(offer.price.amount)}</strong><button type="button">View fare <span>↗</span></button></div>
+      <div className="offer-price"><span>from</span><strong>{new Intl.NumberFormat('en', { style: 'currency', currency: offer.price.currency }).format(offer.price.amount)}</strong><BookingOptions search={search} tripType={tripType} /></div>
       <details className="offer-details">
         <summary>View itinerary details <span>＋</span></summary>
         <div className="segment-list">
@@ -270,5 +273,33 @@ function OfferCard({ offer }: { offer: FlightOffer }) {
         </div>
       </details>
     </article>
+  );
+}
+
+function BookingOptions({ search, tripType }: { search: typeof defaultSearch; tripType: TripType }) {
+  function openAffiliate(provider: AffiliateProvider) {
+    const params = new URLSearchParams({
+      provider,
+      origin: search.origin.trim().toUpperCase(),
+      destination: search.destination.trim().toUpperCase(),
+      departureDate: search.departureDate,
+      adults: String(search.adults),
+      currency: 'EUR',
+      cabinClass: search.cabinClass
+    });
+    if (tripType === 'round-trip' && search.returnDate) params.set('returnDate', search.returnDate);
+    window.open(`/api/affiliate-link?${params.toString()}`, '_blank', 'noopener,noreferrer');
+  }
+
+  return (
+    <div className="booking-options">
+      <span>Book with</span>
+      <button type="button" onClick={() => openAffiliate('KIWI')}>
+        Kiwi <span>↗</span>
+      </button>
+      <button type="button" onClick={() => openAffiliate('AVIASALES')}>
+        Aviasales <span>↗</span>
+      </button>
+    </div>
   );
 }

@@ -7,6 +7,8 @@ data class FlightOffer(
     val validatingAirline: Airline? = null,
     val baggage: Baggage? = null,
     val source: String,
+    val provider: String = source,
     val bookingUrl: String? = null,
-    val fareBrand: String? = null
+    val fareBrand: String? = null,
+    val cached: Boolean = false
 )
