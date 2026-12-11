@@ -20,7 +20,7 @@ start-service: check-env
 	$(DEV_COMPOSE) up --build -d $(SERVICE)
 
 start-search: check-env
-	$(DEV_COMPOSE) up --build -d search-service chat-adapter ai-service affiliate-service web-app nginx
+	$(DEV_COMPOSE) up --build -d search-service chat-adapter ai-service affiliate-service smm-adapter web-app nginx
 
 restart: check-env
 	$(DEV_COMPOSE) down

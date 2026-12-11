@@ -121,21 +121,23 @@ export default function HomePage() {
       <nav className="topbar">
         <a className="brand" href="/">
           <span className="brand-mark">F</span>
-          <span>farevoya</span>
+          <span>farevoya <small>travel notes</small></span>
         </a>
-        <span className="status-pill"><span /> live search</span>
+        <div className="topbar-meta"><span className="issue-label">Issue 01 / 2027</span><span className="status-pill"><span /> live search</span></div>
       </nav>
 
       <section className="hero">
         <div className="hero-copy">
-          <p className="eyebrow">Flight discovery, without the noise</p>
-          <h1>Find the fare worth taking.</h1>
-          <p className="lede">Search verified flight options and compare the details that matter before you book.</p>
+          <p className="eyebrow">A considered way to go</p>
+          <h1>Find the fare<br /><em>worth taking.</em></h1>
+          <p className="lede">A quieter way to search. Compare verified flight options, follow the details, and leave the noise behind.</p>
         </div>
-        <div className="route-art" aria-hidden="true"><span>✦</span><i /><b>✦</b></div>
+        <div className="hero-note"><span>Field note / 01</span><strong>Good journeys<br />begin with<br /><em>good timing.</em></strong><small>Live fares from trusted providers.</small></div>
+        <div className="route-art" aria-hidden="true"><span>DEPARTURE</span><i /><b>ARRIVAL</b><em>✦</em></div>
       </section>
 
       <section className="search-panel" aria-label="Flight search">
+        <div className="search-panel-heading"><div><p className="eyebrow">Plan a journey</p><h2>Search the open sky</h2></div><span className="panel-note">Prices checked live<br />when you search</span></div>
         <div className="trip-tabs" role="tablist" aria-label="Trip type">
           {(['round-trip', 'one-way'] as TripType[]).map((type) => (
             <button
@@ -171,9 +173,9 @@ export default function HomePage() {
 
       {error && <div className="message error">{error}</div>}
       {searched && !error && offers.length === 0 && <div className="message empty"><strong>No offers found.</strong><span>Try different dates or remove the nonstop filter.</span></div>}
-      {offers.length > 0 && <section className="results"><div className="results-heading"><div><p className="eyebrow">Search results</p><h2>{offers.length} options found</h2></div><span className="results-note">Sorted by price</span></div><div className="offer-list">{offers.map((offer) => <OfferCard key={offer.id} offer={offer} search={search} tripType={tripType} />)}</div></section>}
+      {offers.length > 0 && <section className="results"><div className="results-heading"><div><p className="eyebrow">Your short list</p><h2>{offers.length} options found</h2></div><span className="results-note">Sorted by price / EUR</span></div><div className="offer-list">{offers.map((offer) => <OfferCard key={offer.id} offer={offer} search={search} tripType={tripType} />)}</div></section>}
 
-      <footer><span>Farevoya</span><span>Live prices. Clear choices.</span></footer>
+      <footer><span>Farevoya / Flight notes</span><span>Live prices. Clear choices.</span><span>© 2027</span></footer>
     </main>
   );
 }

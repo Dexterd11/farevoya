@@ -2,8 +2,8 @@ import type { Metadata } from 'next';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'Farevoya',
-  description: 'Farevoya flight search and deal discovery'
+  title: 'Farevoya — Flight notes',
+  description: 'A considered way to search and compare flight fares.'
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

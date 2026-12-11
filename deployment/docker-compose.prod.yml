@@ -19,7 +19,7 @@ services:
     command: ["redis-server", "/usr/local/etc/redis/redis.conf"]
 
   kafka:
-    image: bitnami/kafka:3.9
+    image: bitnamilegacy/kafka:3.9
     restart: unless-stopped
     environment:
       KAFKA_CFG_NODE_ID: 1
