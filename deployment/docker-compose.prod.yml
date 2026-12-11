@@ -46,33 +46,19 @@ services:
       IGNAV_MARKET: ${IGNAV_MARKET:-US}
     depends_on: [postgres, redis, kafka]
 
+  affiliate-service:
+    image: ${AFFILIATE_SERVICE_IMAGE:-ghcr.io/dexterd11/farevoya-affiliate-service:latest}
+    restart: unless-stopped
+    environment:
+      AFFILIATE_PARTNER_ID: ${AFFILIATE_PARTNER_ID:-770480}
+
   chat-adapter:
     image: ${CHAT_ADAPTER_IMAGE:-ghcr.io/dexterd11/farevoya-chat-adapter:latest}
     restart: unless-stopped
     depends_on: [postgres, kafka]
 
-  conversation-service:
-    image: ${CONVERSATION_SERVICE_IMAGE:-ghcr.io/dexterd11/farevoya-conversation-service:latest}
-    restart: unless-stopped
-    depends_on: [postgres, redis, kafka]
-
-  monitoring-service:
-    image: ${MONITORING_SERVICE_IMAGE:-ghcr.io/dexterd11/farevoya-monitoring-service:latest}
-    restart: unless-stopped
-    depends_on: [postgres, kafka]
-
   smm-adapter:
     image: ${SMM_ADAPTER_IMAGE:-ghcr.io/dexterd11/farevoya-smm-adapter:latest}
-    restart: unless-stopped
-    depends_on: [postgres, kafka]
-
-  user-service:
-    image: ${USER_SERVICE_IMAGE:-ghcr.io/dexterd11/farevoya-user-service:latest}
-    restart: unless-stopped
-    depends_on: [postgres]
-
-  deals-service:
-    image: ${DEALS_SERVICE_IMAGE:-ghcr.io/dexterd11/farevoya-deals-service:latest}
     restart: unless-stopped
     depends_on: [postgres, kafka]
 
@@ -84,6 +70,8 @@ services:
   web-app:
     image: ${WEB_APP_IMAGE:-ghcr.io/dexterd11/farevoya-web-app:latest}
     restart: unless-stopped
+    environment:
+      AFFILIATE_SERVICE_BASE_URL: ${AFFILIATE_SERVICE_BASE_URL:-http://affiliate-service:8080}
     depends_on: [search-service]
 
   nginx:

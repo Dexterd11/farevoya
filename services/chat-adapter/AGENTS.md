@@ -4,7 +4,7 @@
 
 Own Telegram, WhatsApp, Messenger, Discord, and future messaging-channel integrations.
 
-Normalize provider webhooks into internal messages and forward conversation work to `conversation-service`. Keep provider SDK models inside outbound/inbound adapters.
+Normalize provider webhooks into internal messages and forward search work to the search service. Keep provider SDK models inside outbound/inbound adapters.
 
 ## Data
 

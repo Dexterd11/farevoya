@@ -8,7 +8,7 @@ Keep platform-specific payloads and authentication inside adapters. Publishing m
 
 ## Data
 
-Use the service-owned `smm_db` PostgreSQL database for publication records and provider IDs. Never publish directly from `deals-service`.
+Use the service-owned `smm_db` PostgreSQL database for publication records and provider IDs. Never publish unapproved content.
 
 ## Verification
 

@@ -8,6 +8,7 @@ data class FlightSearchResponse(
     val offers: List<FlightOffer>,
     val searchedAt: OffsetDateTime,
     val partialResults: Boolean = false,
+    val cached: Boolean = false,
     val totalOffers: Int = offers.size,
     val page: Int = 1,
     val pageSize: Int = offers.size,

@@ -1,0 +1,13 @@
+server:
+  port: ${SERVER_PORT:8080}
+
+affiliate:
+  partner-id: ${AFFILIATE_PARTNER_ID:770480}
+  kiwi:
+    deep-base-url: ${KIWI_DEEP_BASE_URL:https://www.kiwi.com/deep}
+    redirect-base-url: ${KIWI_REDIRECT_BASE_URL:https://c111.travelpayouts.com/click}
+    promo-id: ${KIWI_PROMO_ID:3791}
+    source-type: ${KIWI_SOURCE_TYPE:customlink}
+    type: ${KIWI_LINK_TYPE:click}
+  aviasales:
+    base-url: ${AVIASALES_AFFILIATE_BASE_URL:https://www.aviasales.com/search}
