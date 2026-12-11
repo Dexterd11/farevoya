@@ -1,5 +1,13 @@
 spring:
   application.name: chat-adapter
-  kafka.bootstrap-servers: ${KAFKA_BROKERS}
 server.port: ${SERVER_PORT}
 management.endpoints.web.exposure.include: health,info,prometheus
+search-service.base-url: ${SEARCH_SERVICE_BASE_URL:http://search-service:8080}
+telegram:
+  bot-token: ${TELEGRAM_BOT_TOKEN:}
+  api-base-url: ${TELEGRAM_API_BASE_URL:https://api.telegram.org}
+whatsapp:
+  access-token: ${WHATSAPP_ACCESS_TOKEN:}
+  phone-number-id: ${WHATSAPP_PHONE_NUMBER_ID:}
+  verify-token: ${WHATSAPP_VERIFY_TOKEN:}
+  api-base-url: ${WHATSAPP_API_BASE_URL:https://graph.facebook.com/v21.0}

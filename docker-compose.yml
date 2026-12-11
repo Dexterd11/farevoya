@@ -60,54 +60,27 @@ services:
     build: ./services/chat-adapter
     environment:
       SERVER_PORT: ${SERVER_PORT:?Missing SERVER_PORT}
-      KAFKA_BROKERS: ${KAFKA_BROKERS:?Missing KAFKA_BROKERS}
-    depends_on: [postgres, kafka]
+      SEARCH_SERVICE_BASE_URL: ${SEARCH_SERVICE_BASE_URL:-http://search-service:8080}
+      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
+      TELEGRAM_API_BASE_URL: ${TELEGRAM_API_BASE_URL:-https://api.telegram.org}
+      WHATSAPP_ACCESS_TOKEN: ${WHATSAPP_ACCESS_TOKEN:-}
+      WHATSAPP_PHONE_NUMBER_ID: ${WHATSAPP_PHONE_NUMBER_ID:-}
+      WHATSAPP_VERIFY_TOKEN: ${WHATSAPP_VERIFY_TOKEN:-}
+      WHATSAPP_API_BASE_URL: ${WHATSAPP_API_BASE_URL:-https://graph.facebook.com/v21.0}
+    depends_on: [search-service]
 
-  conversation-service:
-    build: ./services/conversation-service
+  affiliate-service:
+    build: ./services/affiliate-service
     environment:
       SERVER_PORT: ${SERVER_PORT:?Missing SERVER_PORT}
-      CONVERSATION_DATABASE_URL: ${CONVERSATION_DATABASE_URL:?Missing CONVERSATION_DATABASE_URL}
-      POSTGRES_USER: ${POSTGRES_USER:?Missing POSTGRES_USER}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Missing POSTGRES_PASSWORD}
-      REDIS_HOST: ${REDIS_HOST:?Missing REDIS_HOST}
-      KAFKA_BROKERS: ${KAFKA_BROKERS:?Missing KAFKA_BROKERS}
-    depends_on: [postgres, redis, kafka]
+      AFFILIATE_PARTNER_ID: ${AFFILIATE_PARTNER_ID:-770480}
 
-  monitoring-service:
-    build: ./services/monitoring-service
-    environment:
-      SERVER_PORT: ${SERVER_PORT:?Missing SERVER_PORT}
-      MONITORING_DATABASE_URL: ${MONITORING_DATABASE_URL:?Missing MONITORING_DATABASE_URL}
-      POSTGRES_USER: ${POSTGRES_USER:?Missing POSTGRES_USER}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Missing POSTGRES_PASSWORD}
-      KAFKA_BROKERS: ${KAFKA_BROKERS:?Missing KAFKA_BROKERS}
-    depends_on: [postgres, kafka]
 
   smm-adapter:
     build: ./services/smm-adapter
     environment:
       SERVER_PORT: ${SERVER_PORT:?Missing SERVER_PORT}
       SMM_DATABASE_URL: ${SMM_DATABASE_URL:?Missing SMM_DATABASE_URL}
-      POSTGRES_USER: ${POSTGRES_USER:?Missing POSTGRES_USER}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Missing POSTGRES_PASSWORD}
-      KAFKA_BROKERS: ${KAFKA_BROKERS:?Missing KAFKA_BROKERS}
-    depends_on: [postgres, kafka]
-
-  user-service:
-    build: ./services/user-service
-    environment:
-      SERVER_PORT: ${SERVER_PORT:?Missing SERVER_PORT}
-      USER_DATABASE_URL: ${USER_DATABASE_URL:?Missing USER_DATABASE_URL}
-      POSTGRES_USER: ${POSTGRES_USER:?Missing POSTGRES_USER}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Missing POSTGRES_PASSWORD}
-    depends_on: [postgres]
-
-  deals-service:
-    build: ./services/deals-service
-    environment:
-      SERVER_PORT: ${SERVER_PORT:?Missing SERVER_PORT}
-      DEALS_DATABASE_URL: ${DEALS_DATABASE_URL:?Missing DEALS_DATABASE_URL}
       POSTGRES_USER: ${POSTGRES_USER:?Missing POSTGRES_USER}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Missing POSTGRES_PASSWORD}
       KAFKA_BROKERS: ${KAFKA_BROKERS:?Missing KAFKA_BROKERS}
@@ -127,6 +100,7 @@ services:
     build: ./frontend/web-app
     environment:
       NODE_ENV: ${NODE_ENV:?Missing NODE_ENV}
+      AFFILIATE_SERVICE_BASE_URL: ${AFFILIATE_SERVICE_BASE_URL:-http://affiliate-service:8080}
     depends_on: [search-service]
 
   nginx:

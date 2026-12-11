@@ -1,0 +1,26 @@
+{
+  "searchId": "search-1",
+  "offers": [
+    {
+      "id": "offer-1",
+      "price": { "amount": 325.00, "currency": "USD" },
+      "source": "ignav",
+      "cached": true,
+      "itineraries": [
+        {
+          "duration": "PT6H30M",
+          "segments": [
+            {
+              "departure": { "iataCode": "SFO" },
+              "arrival": { "iataCode": "JFK" },
+              "marketingAirline": { "iataCode": "DL", "name": "Delta Air Lines" },
+              "flightNumber": "123"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "totalOffers": 1,
+  "cached": true
+}

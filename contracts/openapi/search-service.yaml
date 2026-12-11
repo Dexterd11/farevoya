@@ -154,11 +154,12 @@ components:
           additionalProperties: { type: integer }
     FlightOffer:
       type: object
-      required: [id, price, itineraries, source, cached]
+      required: [id, price, itineraries, source, provider, cached]
       properties:
         id: { type: string }
         price: { $ref: '#/components/schemas/Money' }
         source: { type: string, example: ignav }
+        provider: { type: string, example: ignav, description: Supplier/provider that returned this fare. }
         cached: { type: boolean }
         validatingAirline: { $ref: '#/components/schemas/Airline', nullable: true }
         baggage: { $ref: '#/components/schemas/Baggage', nullable: true }

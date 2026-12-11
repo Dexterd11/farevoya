@@ -8,9 +8,6 @@ scrape_configs:
       - targets:
           - search-service:8080
           - chat-adapter:8080
-          - conversation-service:8080
-          - monitoring-service:8080
+          - affiliate-service:8080
           - smm-adapter:8080
-          - user-service:8080
-          - deals-service:8080
           - notification-service:8080

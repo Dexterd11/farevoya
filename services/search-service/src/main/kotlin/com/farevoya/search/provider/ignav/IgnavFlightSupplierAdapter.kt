@@ -121,7 +121,8 @@ class IgnavFlightSupplierAdapter(
                 checked = it.checked?.let { pieces -> BaggageAllowance(pieces = pieces) }
             )
         },
-        source = "ignav"
+        source = "ignav",
+        provider = "ignav"
     )
 
     private fun IgnavLeg.toItinerary(cabinClass: CabinClass): Itinerary {

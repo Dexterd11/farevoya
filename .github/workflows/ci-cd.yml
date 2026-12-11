@@ -67,11 +67,8 @@ jobs:
         service:
           - search-service
           - chat-adapter
-          - conversation-service
-          - monitoring-service
+          - affiliate-service
           - smm-adapter
-          - user-service
-          - deals-service
           - notification-service
     permissions:
       contents: read

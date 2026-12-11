@@ -6,11 +6,8 @@ Every directory here is an independently buildable, testable, containerized Kotl
 | --- | --- | --- |
 | `search-service` | Flight aggregation and supplier integrations | PostgreSQL, Redis |
 | `chat-adapter` | Telegram, WhatsApp, and other messengers | PostgreSQL if needed |
-| `conversation-service` | AI, conversation context, and search interpretation | PostgreSQL, Redis |
-| `monitoring-service` | Scheduled searches and price alerts | PostgreSQL |
+| `affiliate-service` | Provider-specific booking affiliate links | None |
 | `smm-adapter` | Instagram, Threads, and X publishing | PostgreSQL |
-| `user-service` | Accounts and preferences | PostgreSQL |
-| `deals-service` | Automated flight deal discovery | PostgreSQL |
 | `notification-service` | Notification routing and delivery tracking | PostgreSQL |
 
 The customer-facing application is in `frontend/web-app`. Booking is intentionally outside this initial platform boundary.
